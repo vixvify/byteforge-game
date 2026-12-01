@@ -127,7 +127,7 @@ public class TerminalScreenController extends BaseMissionController {
     private void updatePrompt() {
         String directory = ScreenNavigator.session().terminalPath();
         promptLabel.setText(directory + " $");
-        promptLabel.getTooltip().setText("agent@cipherquest:" + directory);
+        promptLabel.getTooltip().setText("agent@byteforge-terminal:" + directory);
     }
 
     private void appendTerminalLine(String text, String styleClass) {

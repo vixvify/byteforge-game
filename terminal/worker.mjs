@@ -16,7 +16,7 @@ const clearance = defineCommand("cipherquest-clearance", async (_args, context) 
 });
 const uname = defineCommand("uname", async (args) => ({
   stdout: args.includes("-a")
-    ? "Linux cipherquest-terminal 5.15.0 x86_64 GNU/Linux\n"
+    ? "Linux byteforge-terminal 5.15.0 x86_64 GNU/Linux\n"
     : "Linux\n",
   stderr: "",
   exitCode: 0,
@@ -25,7 +25,7 @@ const whoami = defineCommand("whoami", async () => ({ stdout: "agent\n", stderr:
 const bash = new Bash({
   fs,
   cwd: home,
-  env: { HOME: home, USER: "agent", LOGNAME: "agent", HOSTNAME: "cipherquest-terminal" },
+  env: { HOME: home, USER: "agent", LOGNAME: "agent", HOSTNAME: "byteforge-terminal" },
   customCommands: [clearance, uname, whoami],
   executionLimits: { maxExecutionTimeMs: 1600, maxOutputBytes: 32768, maxCommandCount: 300 },
 });

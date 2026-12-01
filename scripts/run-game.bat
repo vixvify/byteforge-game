@@ -1,6 +1,6 @@
 @echo off
 setlocal
-echo Starting CipherQuest...
+echo Starting Byteforge...
 pushd "%~dp0.." || exit /b 1
 call :launch
 set "cipherquest_status=%errorlevel%"

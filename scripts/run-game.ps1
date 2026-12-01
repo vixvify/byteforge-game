@@ -1,4 +1,4 @@
-Write-Host "Starting CipherQuest..." -ForegroundColor Cyan
+Write-Host "Starting Byteforge..." -ForegroundColor Cyan
 Push-Location -LiteralPath (Join-Path $PSScriptRoot '..') -ErrorAction Stop
 try {
     if (!(Test-Path -LiteralPath 'terminal/node_modules/just-bash/package.json')) {

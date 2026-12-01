@@ -15,10 +15,7 @@
 
     <HBox alignment="CENTER_RIGHT" fillHeight="false" pickOnBounds="false" styleClass="hero-layout">
         <VBox fx:id="heroCopy" alignment="CENTER_LEFT" spacing="16" minWidth="0" maxWidth="580" styleClass="hero-copy">
-            <VBox spacing="4" accessibleText="CipherQuest">
-                <Text text="CIPHER" boundsType="VISUAL" styleClass="hero-title" />
-                <Text text="QUEST" boundsType="VISUAL" styleClass="hero-title, hero-title-accent" />
-            </VBox>
+            <Text text="Byteforge" boundsType="VISUAL" styleClass="hero-title, hero-title-accent" />
             <StackPane alignment="CENTER_LEFT" minHeight="3" prefHeight="3" maxHeight="3" maxWidth="220"
                        mouseTransparent="true" styleClass="hero-signal-track">
                 <Region fx:id="signalSweep" minHeight="3" maxHeight="3" prefWidth="54" maxWidth="54"
