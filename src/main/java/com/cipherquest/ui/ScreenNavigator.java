@@ -48,7 +48,7 @@ public class ScreenNavigator {
     public static void navigateToMainMenu() {
         archiveWalk = null;
         archiveArrival = 0;
-        loadScene("/fxml/main-menu.fxml", "/css/main-menu.css", "CipherQuest - Main Menu");
+        loadScene("/fxml/main-menu.fxml", "/css/main-menu.css", "Byteforge - Main Menu");
     }
 
     public static void startExploration() {
@@ -74,7 +74,7 @@ public class ScreenNavigator {
             return;
         }
         loadScene("/fxml/archive-screen.fxml", new String[]{"/css/monitor-shared.css", "/css/archive-screen.css"},
-                "CipherQuest — Archive");
+                "Byteforge — Archive");
     }
 
     public static void navigateToCurrentLevel() {
@@ -82,7 +82,7 @@ public class ScreenNavigator {
     }
 
     private static void showMission(GameSession.Mission mission) {
-        String title = "CipherQuest — " + mission.title();
+        String title = "Byteforge — " + mission.title();
         switch (mission.screenType()) {
             case PASSKEY -> loadScene(
                     "/fxml/passkey-screen.fxml",
@@ -110,7 +110,7 @@ public class ScreenNavigator {
         loadScene(
                 "/fxml/victory-screen.fxml",
                 new String[]{"/css/monitor-shared.css", "/css/victory-screen.css"},
-                "CipherQuest — Mission Accomplished"
+                "Byteforge — Mission Accomplished"
         );
     }
 

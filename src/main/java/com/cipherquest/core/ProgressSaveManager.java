@@ -59,7 +59,7 @@ public class ProgressSaveManager {
                 tempFile = Files.createTempFile("savegame-", ".tmp");
             }
             try (OutputStream out = Files.newOutputStream(tempFile)) {
-                props.store(out, "CipherQuest - SQL: The Lost Treasure Save Data");
+                props.store(out, "Byteforge - SQL: The Lost Treasure Save Data");
             }
             try {
                 Files.move(tempFile, saveFilePath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

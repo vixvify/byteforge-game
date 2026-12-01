@@ -1,4 +1,4 @@
-# CipherQuest — ต้นฉบับ Mermaid
+# Byteforge — ต้นฉบับ Mermaid
 
 อ่านเอกสารพร้อมภาพได้ที่ [Class Diagram](class-diagram.md) แก้แผนภาพที่ไฟล์นี้ แล้วสร้าง SVG ใหม่ในโฟลเดอร์ `docs/diagrams` ด้วย Mermaid CLI
 
@@ -7,7 +7,7 @@ mkdir -p target
 mmdc -i docs/class-diagram-source.md -o target/class-diagram.md -a docs/diagrams -e svg -b white -c docs/diagrams/mermaid-config.json
 ```
 
-## 1. ภาพรวมแพ็กเกจของ CipherQuest
+## 1. ภาพรวมแพ็กเกจของ Byteforge
 
 ```mermaid
 flowchart TD

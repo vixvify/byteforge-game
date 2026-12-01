@@ -9,7 +9,7 @@
     <VBox spacing="16" maxWidth="1380" styleClass="mission-shell">
         <HBox alignment="CENTER_LEFT" spacing="12" styleClass="mission-bar">
             <Region styleClass="signal-mark" />
-            <Label text="CIPHERQUEST  /  TERMINAL" styleClass="mission-channel" />
+            <Label text="BYTEFORGE  /  TERMINAL" styleClass="mission-channel" />
             <Region HBox.hgrow="ALWAYS" />
             <Button fx:id="backToArchiveButton" text="สำรวจ" accessibleText="กลับโถงสำรวจ"
                     onAction="#onReturnToArchive" styleClass="support-button" />

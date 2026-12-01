@@ -1,10 +1,10 @@
-# CipherQuest — Class Diagram
+# Byteforge — Class Diagram
 
 แผนภาพแสดงคลาสและเมธอดหลักที่เกี่ยวกับการเปิดหน้าด่าน การเล่น และการบันทึกความคืบหน้า กดที่ภาพเพื่อเปิดขนาดเต็ม หรือเปิด [ต้นฉบับ Mermaid](class-diagram-source.md) เพื่อแก้ไขแผนภาพ
 
 ## 1. ภาพรวมแพ็กเกจ
 
-[![ภาพรวมแพ็กเกจของ CipherQuest](diagrams/class-diagram-1.svg)](diagrams/class-diagram-1.svg)
+[![ภาพรวมแพ็กเกจของ Byteforge](diagrams/class-diagram-1.svg)](diagrams/class-diagram-1.svg)
 
 ## 2. หน้าด่าน คำใบ้ และความรู้ SQL
 

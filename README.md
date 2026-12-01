@@ -1,4 +1,4 @@
-# CipherQuest
+# Byteforge
 
 เกมผจญภัยแก้ปริศนาที่ผสมผสานการเรียนรู้ Cryptography, Linux Commands และ SQL
 
@@ -33,7 +33,7 @@ scripts\run-game.bat
 docker compose up --build --wait
 ```
 
-หลังคำสั่งเสร็จ ให้เปิด [หน้าต่าง CipherQuest](http://localhost:6080/vnc.html?autoconnect=1&resize=scale) แล้วคลิกหน้าจอเกมเพื่อส่งคีย์บอร์ดเข้าเกม ใช้ `docker compose logs -f game` เพื่อดูสถานะ หรือ `docker compose down` เพื่อหยุดเกม
+หลังคำสั่งเสร็จ ให้เปิด [หน้าต่าง Byteforge](http://localhost:6080/vnc.html?autoconnect=1&resize=scale) แล้วคลิกหน้าจอเกมเพื่อส่งคีย์บอร์ดเข้าเกม ใช้ `docker compose logs -f game` เพื่อดูสถานะ หรือ `docker compose down` เพื่อหยุดเกม
 
 Compose เปิดพอร์ตเฉพาะบนเครื่องที่รัน Docker เปลี่ยนพอร์ตได้ด้วย `CIPHERQUEST_PORT` และเซฟอยู่ใน Docker volume `saves` หน้าต่างผ่าน noVNC ส่งภาพ คีย์บอร์ด และเมาส์ เสียงเกมใช้ได้เมื่อเปิดเกมแบบเดสก์ท็อปบนเครื่องที่มีอุปกรณ์เสียง
 

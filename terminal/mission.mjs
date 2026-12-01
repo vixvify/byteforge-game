@@ -20,8 +20,8 @@ export async function seedMission(fs, home, target, objective) {
       ["MISSION BRIEFING", objective, "", "TARGET FILE: " + targetName].join(
         "\n",
       ) + "\n",
-    "/etc/hostname": "cipherquest-terminal\n",
-    "/etc/os-release": "NAME=CipherQuest Linux\nID=cipherquest\n",
+    "/etc/hostname": "byteforge-terminal\n",
+    "/etc/os-release": "NAME=Byteforge Linux\nID=byteforge\n",
     "/var/log/syslog":
       "systemd: security monitoring online\nkernel: " + target + "\n",
     [target]: "#!/bin/bash\ncipherquest-clearance\n",
