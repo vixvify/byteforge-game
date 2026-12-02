@@ -1,5 +1,6 @@
 package com.cipherquest.levels.database;
 
+import com.cipherquest.campaign.CampaignSet;
 import com.cipherquest.levels.BaseLevel;
 import com.cipherquest.levels.ChallengeDefinition;
 
@@ -9,6 +10,7 @@ import java.util.List;
 public class DatabaseLevel extends BaseLevel implements AutoCloseable {
 
     private final SqlDatabaseEnvironment dbEnv;
+    private final CampaignSet campaign;
     private String missionCode;
     private String task;
     private List<String> requiredTables;
@@ -18,7 +20,12 @@ public class DatabaseLevel extends BaseLevel implements AutoCloseable {
     private String lastFeedback;
 
     public DatabaseLevel(int checkpointId) {
+        this(checkpointId, CampaignSet.ORIGINAL);
+    }
+
+    public DatabaseLevel(int checkpointId, CampaignSet campaign) {
         super(checkpointId);
+        this.campaign = campaign;
         this.dbEnv = new SqlDatabaseEnvironment(false);
         this.requiredTables = Collections.emptyList();
         this.lastFeedback = "";
@@ -28,7 +35,7 @@ public class DatabaseLevel extends BaseLevel implements AutoCloseable {
     public void loadChallenge() {
         int checkpoint = getCheckpointId();
         ChallengeDefinition challenge = checkpoint >= 3 && checkpoint <= 7
-                ? ChallengeDefinition.load(checkpoint)
+                ? ChallengeDefinition.load(checkpoint, campaign)
                 : ChallengeDefinition.loadDefaultDatabase();
         loadCommonFields(challenge);
         missionCode = challenge.required("mission_code");
@@ -38,7 +45,7 @@ public class DatabaseLevel extends BaseLevel implements AutoCloseable {
         mainClueId = challenge.optional("main_clue_id");
         lastQueryResult = null;
         lastFeedback = "";
-        dbEnv.initDatabase();
+        dbEnv.initDatabase(campaign.databaseSeed());
     }
 
     @Override

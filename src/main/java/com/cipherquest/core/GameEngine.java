@@ -1,5 +1,6 @@
 package com.cipherquest.core;
 
+import com.cipherquest.campaign.CampaignSet;
 import com.cipherquest.clues.Clue;
 import com.cipherquest.levels.Level;
 import com.cipherquest.levels.LevelFactory;
@@ -16,6 +17,7 @@ public class GameEngine {
     private Player player;
     private GameState gameState;
     private int currentCheckpoint;
+    private CampaignSet campaign = CampaignSet.ORIGINAL;
     private Level currentLevel;
     private boolean mainEndingUnlocked;
 
@@ -71,7 +73,12 @@ public class GameEngine {
     }
 
     public void startNewGame(String playerName) {
-        this.player = new Player(playerName);
+        startNewGame(playerName, CampaignSet.ORIGINAL);
+    }
+
+    public void startNewGame(String playerName, CampaignSet campaign) {
+        this.campaign = Objects.requireNonNull(campaign);
+        this.player = new Player(playerName, campaign);
         this.player.unlockCheckpoint(STARTING_CHECKPOINT);
         this.mainEndingUnlocked = false;
         this.currentCheckpoint = STARTING_CHECKPOINT;
@@ -85,7 +92,7 @@ public class GameEngine {
             } catch (Exception ignored) {
             }
         }
-        this.currentLevel = levelFactory.createLevel(checkpointId);
+        this.currentLevel = levelFactory.createLevel(checkpointId, campaign);
         this.currentLevel.loadChallenge();
         if (this.player != null && this.player.hasCompletedCheckpoint(checkpointId)) {
             this.currentLevel.markCompleted();
@@ -255,7 +262,8 @@ public class GameEngine {
         }
 
         ProgressSaveManager.SaveData data = dataOpt.get();
-        this.player = new Player(data.getUsername());
+        this.campaign = data.getCampaign();
+        this.player = new Player(data.getUsername(), campaign);
         this.player.restoreState(
                 data.getScore(),
                 data.getHintsUsed(),
@@ -306,6 +314,10 @@ public class GameEngine {
 
     public int getCurrentCheckpoint() {
         return currentCheckpoint;
+    }
+
+    public CampaignSet getCampaign() {
+        return campaign;
     }
 
     public Level getCurrentLevel() {

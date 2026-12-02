@@ -65,7 +65,7 @@ public class ArchiveController {
     private void initialize() {
         walk = ScreenNavigator.archiveWalk();
         if (walk == null) {
-            walk = new ArchiveWalk(ArchiveMap.load());
+            walk = new ArchiveWalk(ArchiveMap.load(ScreenNavigator.session().campaign()));
         }
         progress = ScreenNavigator.session().campaignProgress();
         activeCheckpoint = progress.checkpoints().indexOf(CheckpointStatus.AVAILABLE) + 1;

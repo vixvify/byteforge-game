@@ -45,6 +45,10 @@ public class SqlDatabaseEnvironment implements AutoCloseable {
     }
 
     public void initDatabase() {
+        initDatabase("");
+    }
+
+    void initDatabase(String extraSeed) {
         initErrorMessage = null;
         try {
             close();
@@ -52,7 +56,7 @@ public class SqlDatabaseEnvironment implements AutoCloseable {
             try (Statement pragmaStmt = connection.createStatement()) {
                 pragmaStmt.execute("PRAGMA foreign_keys = ON;");
             }
-            seedData();
+            seedData(ResourceLoader.loadString("/data/database/seed.sql") + "\n" + extraSeed);
             try (Statement readOnlyStmt = connection.createStatement()) {
                 readOnlyStmt.execute("PRAGMA query_only = ON;");
             }
@@ -76,8 +80,7 @@ public class SqlDatabaseEnvironment implements AutoCloseable {
         }
     }
 
-    private void seedData() throws SQLException {
-        String script = ResourceLoader.loadString("/data/database/seed.sql");
+    private void seedData(String script) throws SQLException {
         try (Statement stmt = connection.createStatement()) {
             for (String command : script.split(";")) {
                 String trimmed = command.trim();

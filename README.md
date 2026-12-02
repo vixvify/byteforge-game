@@ -113,9 +113,10 @@ cipherquest/
 - `levels/` ตรวจคำตอบตามชนิดด่านผ่านสัญญา `Level` และใช้สถานะร่วมจาก `BaseLevel`
 - `exploration/` โหลดแผนที่โถงและดูแลการเดิน การชน และระยะโต้ตอบ โดยรับสถานะปลดล็อกจากเกมผ่าน UI
 - แก้ตำแหน่งสถานี ประตู และสิ่งกีดขวางใน `resources/data/exploration/archive.map` ส่วนชื่อสถานีอยู่ใน `stations.properties`
-- วางหลักฐานของแต่ละสถานีและกำหนดข้อความใน `resources/data/exploration/field-notes.properties`
+- ตำแหน่งหลักฐานในโถงอยู่ใน `resources/data/exploration/field-layout.properties`
 - `terminal/` เชื่อมด่าน Linux กับ just-bash และเก็บไฟล์เบาะแสเริ่มต้นของ shell
-- แก้ชื่อ โจทย์ คำใบ้ หรือคำตอบของด่านได้ใน `resources/data/challenges/checkpoint-*.properties` ซึ่งอ่านด้วย UTF-8
+- แคมเปญทั้งหมดอยู่ใน `resources/data/campaigns/` เกมสุ่มหนึ่งชุดจาก `catalog.properties` เมื่อเริ่มรอบใหม่
+- เพิ่มแคมเปญโดยคัดลอกโฟลเดอร์หนึ่งชุดแล้วลงชื่อใน `catalog.properties` แก้โจทย์และคำใบ้ในกลุ่ม `mission.*` มินิเกมกับเบาะแสในกลุ่ม `field.*` และบันทึกหลังผ่านด่านในกลุ่ม `archive.*` ถ้าต้องเพิ่มแถวให้ฐานข้อมูล ให้ใส่ใน `seed.sql` และระบุชื่อไฟล์ใน `database.seed`
 
 ## คุณสมบัติของเกม
 

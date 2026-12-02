@@ -1,5 +1,6 @@
 package com.cipherquest.levels;
 
+import com.cipherquest.campaign.CampaignSet;
 import com.cipherquest.util.ResourceLoader;
 
 import java.util.ArrayList;
@@ -10,17 +11,22 @@ public final class ChallengeDefinition {
     private final Properties values;
     private final String path;
 
-    private ChallengeDefinition(String name) {
+    private ChallengeDefinition(String name, Properties overrides) {
         this.path = "/data/challenges/" + name + ".properties";
         this.values = ResourceLoader.loadProperties(path);
+        this.values.putAll(overrides);
     }
 
     public static ChallengeDefinition load(int checkpoint) {
-        return new ChallengeDefinition("checkpoint-" + checkpoint);
+        return load(checkpoint, CampaignSet.ORIGINAL);
+    }
+
+    public static ChallengeDefinition load(int checkpoint, CampaignSet campaign) {
+        return new ChallengeDefinition("checkpoint-" + checkpoint, campaign.properties("mission." + checkpoint + "."));
     }
 
     public static ChallengeDefinition loadDefaultDatabase() {
-        return new ChallengeDefinition("database-default");
+        return new ChallengeDefinition("database-default", new Properties());
     }
 
     public String required(String key) {

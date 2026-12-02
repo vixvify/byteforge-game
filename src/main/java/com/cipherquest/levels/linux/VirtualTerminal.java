@@ -20,6 +20,7 @@ public final class VirtualTerminal implements AutoCloseable {
     public static final String HOME = "/home/agent";
     private static final int MAX_COMMAND_LENGTH = 8_192;
 
+    private final ChallengeDefinition challenge;
     private Process process;
     private BufferedReader responses;
     private BufferedWriter requests;
@@ -27,6 +28,14 @@ public final class VirtualTerminal implements AutoCloseable {
     private String lastOutput = "";
     private boolean targetExecuted;
     private boolean clearRequested;
+
+    public VirtualTerminal() {
+        this(ChallengeDefinition.load(2));
+    }
+
+    VirtualTerminal(ChallengeDefinition challenge) {
+        this.challenge = challenge;
+    }
 
     public synchronized void reset() {
         close();
@@ -73,7 +82,6 @@ public final class VirtualTerminal implements AutoCloseable {
     }
 
     private void startWorker() throws IOException {
-        ChallengeDefinition challenge = ChallengeDefinition.load(2);
         Path directory = Path.of(System.getProperty("cipherquest.terminal", "terminal")).toAbsolutePath().normalize();
         String node = System.getenv("CIPHERQUEST_NODE");
         ProcessBuilder worker = new ProcessBuilder(

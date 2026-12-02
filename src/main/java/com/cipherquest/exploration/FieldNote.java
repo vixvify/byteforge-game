@@ -1,5 +1,6 @@
 package com.cipherquest.exploration;
 
+import com.cipherquest.campaign.CampaignSet;
 import com.cipherquest.util.ResourceLoader;
 
 import java.util.Arrays;
@@ -9,8 +10,9 @@ import java.util.Properties;
 
 public record FieldNote(String id, int checkpoint, ArchiveMap.Position position, String title, String text,
                         String usage, FieldActivity activity) {
-    static List<FieldNote> load() {
-        Properties properties = ResourceLoader.loadProperties("/data/exploration/field-notes.properties");
+    static List<FieldNote> load(CampaignSet campaign) {
+        Properties properties = ResourceLoader.loadProperties("/data/exploration/field-layout.properties");
+        properties.putAll(campaign.properties("field."));
         return properties.stringPropertyNames().stream()
                 .filter(key -> key.endsWith(".tile"))
                 .map(key -> key.substring(0, key.length() - ".tile".length()))
