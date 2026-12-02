@@ -1,7 +1,6 @@
 package com.cipherquest.clues;
 
 import com.cipherquest.campaign.CampaignSet;
-import com.cipherquest.util.ResourceLoader;
 
 import java.util.*;
 
@@ -19,10 +18,7 @@ public class ClueArchive {
         this.catalog = new LinkedHashMap<>();
         this.checkpointToMainClueId = new LinkedHashMap<>();
         this.discoveredClueIds = new LinkedHashSet<>();
-        Properties properties = campaign == CampaignSet.ORIGINAL
-                ? ResourceLoader.loadProperties("/data/clues/clues.properties")
-                : campaign.properties("archive.");
-        initializeCatalog(properties);
+        initializeCatalog(campaign.properties("archive."));
     }
 
     private void initializeCatalog(Properties properties) {

@@ -2,32 +2,35 @@ package com.cipherquest.campaign;
 
 import com.cipherquest.util.ResourceLoader;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.ThreadLocalRandom;
 
-public enum CampaignSet {
-    ORIGINAL("original"),
-    SOLAR("solar"),
-    LUNAR("lunar"),
-    SIGNAL("signal"),
-    FORGE("forge");
+public final class CampaignSet {
+    private static final String DIRECTORY = "/data/campaigns/";
+    private static final List<CampaignSet> SETS = Arrays.stream(ResourceLoader
+                    .loadProperties(DIRECTORY + "catalog.properties").getProperty("sets").split(","))
+            .map(String::trim)
+            .map(CampaignSet::new)
+            .toList();
 
+    public static final CampaignSet ORIGINAL = SETS.stream().filter(set -> set.id.equals("original"))
+            .findFirst().orElseThrow();
     private final String id;
     private final Properties content;
 
-    CampaignSet(String id) {
+    private CampaignSet(String id) {
         this.id = id;
-        this.content = id.equals("original") ? new Properties()
-                : ResourceLoader.loadProperties(resourceDirectory() + "campaign.properties");
+        this.content = ResourceLoader.loadProperties(DIRECTORY + id + "/campaign.properties");
     }
 
     public static CampaignSet random() {
-        CampaignSet[] sets = values();
-        return sets[ThreadLocalRandom.current().nextInt(sets.length)];
+        return SETS.get(ThreadLocalRandom.current().nextInt(SETS.size()));
     }
 
     public static CampaignSet fromId(String id) {
-        for (CampaignSet set : values()) {
+        for (CampaignSet set : SETS) {
             if (set.id.equals(id)) {
                 return set;
             }
@@ -39,8 +42,9 @@ public enum CampaignSet {
         return id;
     }
 
-    public String resourceDirectory() {
-        return "/data/campaigns/" + id + "/";
+    public String databaseSeed() {
+        String file = content.getProperty("database.seed", "");
+        return file.isBlank() ? "" : ResourceLoader.loadString(DIRECTORY + id + "/" + file);
     }
 
     public Properties properties(String prefix) {

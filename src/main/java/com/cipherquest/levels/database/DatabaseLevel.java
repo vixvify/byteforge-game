@@ -3,7 +3,6 @@ package com.cipherquest.levels.database;
 import com.cipherquest.campaign.CampaignSet;
 import com.cipherquest.levels.BaseLevel;
 import com.cipherquest.levels.ChallengeDefinition;
-import com.cipherquest.util.ResourceLoader;
 
 import java.util.Collections;
 import java.util.List;
@@ -46,9 +45,7 @@ public class DatabaseLevel extends BaseLevel implements AutoCloseable {
         mainClueId = challenge.optional("main_clue_id");
         lastQueryResult = null;
         lastFeedback = "";
-        String extraSeed = campaign == CampaignSet.ORIGINAL ? ""
-                : ResourceLoader.loadString(campaign.resourceDirectory() + "seed.sql");
-        dbEnv.initDatabase(extraSeed);
+        dbEnv.initDatabase(campaign.databaseSeed());
     }
 
     @Override

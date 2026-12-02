@@ -10,9 +10,9 @@ class ResourceLoaderTest {
 
     @Test
     void testLoadPropertiesSuccess() {
-        Properties props = ResourceLoader.loadProperties("/data/challenges/checkpoint-1.properties");
+        Properties props = ResourceLoader.loadProperties("/data/campaigns/original/campaign.properties");
         assertNotNull(props);
-        assertEquals("Operation Caesar", props.getProperty("title"));
+        assertEquals("Operation Caesar", props.getProperty("mission.1.title"));
     }
 
     @Test
