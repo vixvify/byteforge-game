@@ -1,5 +1,6 @@
 package com.cipherquest.core;
 
+import com.cipherquest.campaign.CampaignSet;
 import com.cipherquest.clues.Clue;
 import com.cipherquest.knowledge.SqlKnowledgeCenter;
 import com.cipherquest.knowledge.SqlTopic;
@@ -23,7 +24,11 @@ public final class GameSession {
     }
 
     public void start() {
-        engine.startNewGame();
+        engine.startNewGame("Agent", CampaignSet.random());
+    }
+
+    public CampaignSet campaign() {
+        return engine.getCampaign();
     }
 
     public CampaignProgress campaignProgress() {

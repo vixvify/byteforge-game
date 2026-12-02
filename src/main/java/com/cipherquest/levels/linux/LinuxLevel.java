@@ -6,15 +6,21 @@ import com.cipherquest.levels.ChallengeDefinition;
 public class LinuxLevel extends BaseLevel implements AutoCloseable {
 
     private final VirtualTerminal terminal;
+    private final ChallengeDefinition challenge;
 
     public LinuxLevel(int checkpointId) {
+        this(checkpointId, ChallengeDefinition.load(2));
+    }
+
+    public LinuxLevel(int checkpointId, ChallengeDefinition challenge) {
         super(checkpointId);
-        this.terminal = new VirtualTerminal();
+        this.challenge = challenge;
+        this.terminal = new VirtualTerminal(challenge);
     }
 
     @Override
     public void loadChallenge() {
-        loadCommonFields(ChallengeDefinition.load(2));
+        loadCommonFields(challenge);
         terminal.reset();
     }
 

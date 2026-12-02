@@ -1,5 +1,6 @@
 package com.cipherquest.core;
 
+import com.cipherquest.campaign.CampaignSet;
 import com.cipherquest.player.Player;
 
 import java.io.IOException;
@@ -44,6 +45,7 @@ public class ProgressSaveManager {
         props.setProperty("player.score", String.valueOf(player.getScore()));
         props.setProperty("player.hintsUsed", String.valueOf(player.getHintsUsed()));
         props.setProperty("progress.currentCheckpoint", String.valueOf(engine.getCurrentCheckpoint()));
+        props.setProperty("progress.campaign", engine.getCampaign().id());
         props.setProperty("progress.completedCheckpoints", formatIntSet(player.getCompletedCheckpoints()));
         props.setProperty("progress.unlockedCheckpoints", formatIntSet(player.getUnlockedCheckpoints()));
         props.setProperty("progress.discoveredClues", String.join(",", player.getClueArchive().getDiscoveredClueIds()));
@@ -112,7 +114,8 @@ public class ProgressSaveManager {
                 completed,
                 unlocked,
                 clueIds,
-                mainEndingUnlocked
+                mainEndingUnlocked,
+                CampaignSet.fromId(props.getProperty("progress.campaign"))
         ));
     }
 
@@ -182,6 +185,7 @@ public class ProgressSaveManager {
         private final Set<Integer> unlockedCheckpoints;
         private final List<String> discoveredClueIds;
         private final boolean mainEndingUnlocked;
+        private final CampaignSet campaign;
 
         public SaveData(
                 String username,
@@ -192,6 +196,21 @@ public class ProgressSaveManager {
                 Set<Integer> unlockedCheckpoints,
                 List<String> discoveredClueIds,
                 boolean mainEndingUnlocked
+        ) {
+            this(username, score, hintsUsed, currentCheckpoint, completedCheckpoints, unlockedCheckpoints,
+                    discoveredClueIds, mainEndingUnlocked, CampaignSet.ORIGINAL);
+        }
+
+        private SaveData(
+                String username,
+                int score,
+                int hintsUsed,
+                int currentCheckpoint,
+                Set<Integer> completedCheckpoints,
+                Set<Integer> unlockedCheckpoints,
+                List<String> discoveredClueIds,
+                boolean mainEndingUnlocked,
+                CampaignSet campaign
         ) {
             this.username = username != null ? username : "Agent";
             this.score = score;
@@ -207,6 +226,11 @@ public class ProgressSaveManager {
                     ? Collections.unmodifiableList(new ArrayList<>(discoveredClueIds))
                     : Collections.emptyList();
             this.mainEndingUnlocked = mainEndingUnlocked;
+            this.campaign = campaign;
+        }
+
+        public CampaignSet getCampaign() {
+            return campaign;
         }
 
         public String getUsername() {

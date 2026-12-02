@@ -1,5 +1,6 @@
 package com.cipherquest.exploration;
 
+import com.cipherquest.campaign.CampaignSet;
 import com.cipherquest.util.ResourceLoader;
 
 import java.util.ArrayList;
@@ -14,7 +15,12 @@ public final class ArchiveMap {
     private final List<FieldNote> fieldNotes;
 
     public static ArchiveMap load() {
-        return new ArchiveMap(ResourceLoader.loadString("/data/exploration/archive.map").lines().toList(), FieldNote.load());
+        return load(CampaignSet.ORIGINAL);
+    }
+
+    public static ArchiveMap load(CampaignSet campaign) {
+        return new ArchiveMap(ResourceLoader.loadString("/data/exploration/archive.map").lines().toList(),
+                FieldNote.load(campaign));
     }
 
     ArchiveMap(List<String> rows) {

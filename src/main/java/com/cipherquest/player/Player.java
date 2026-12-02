@@ -1,5 +1,6 @@
 package com.cipherquest.player;
 
+import com.cipherquest.campaign.CampaignSet;
 import com.cipherquest.clues.Clue;
 import com.cipherquest.clues.ClueArchive;
 
@@ -19,6 +20,10 @@ public class Player {
     private final ClueArchive clueArchive;
 
     public Player(String username) {
+        this(username, CampaignSet.ORIGINAL);
+    }
+
+    public Player(String username, CampaignSet campaign) {
         if (username == null || username.trim().isEmpty()) {
             this.username = "Agent";
         } else {
@@ -26,7 +31,7 @@ public class Player {
         }
         this.completedCheckpoints = new HashSet<>();
         this.unlockedCheckpoints = new HashSet<>();
-        this.clueArchive = new ClueArchive();
+        this.clueArchive = new ClueArchive(campaign);
         reset();
     }
 

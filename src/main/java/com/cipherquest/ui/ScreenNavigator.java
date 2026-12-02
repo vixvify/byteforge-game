@@ -53,7 +53,7 @@ public class ScreenNavigator {
 
     public static void startExploration() {
         SESSION.start();
-        archiveWalk = new ArchiveWalk(ArchiveMap.load());
+        archiveWalk = new ArchiveWalk(ArchiveMap.load(SESSION.campaign()));
         archiveArrival = 0;
         navigateToArchive();
     }
