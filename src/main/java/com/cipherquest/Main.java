@@ -22,6 +22,7 @@ public class Main extends Application {
 
     @Override
     public void stop() {
+        ScreenNavigator.saveCurrentSnapshot();
         ScreenNavigator.stopAudio();
     }
 

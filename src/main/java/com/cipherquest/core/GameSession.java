@@ -2,6 +2,8 @@ package com.cipherquest.core;
 
 import com.cipherquest.campaign.CampaignSet;
 import com.cipherquest.clues.Clue;
+import com.cipherquest.exploration.ArchiveMap;
+import com.cipherquest.exploration.ArchiveWalk;
 import com.cipherquest.knowledge.SqlKnowledgeCenter;
 import com.cipherquest.knowledge.SqlTopic;
 import com.cipherquest.levels.Level;
@@ -10,21 +12,166 @@ import com.cipherquest.levels.database.DatabaseLevel;
 import com.cipherquest.levels.database.QueryResult;
 import com.cipherquest.levels.linux.LinuxLevel;
 import com.cipherquest.levels.linux.VirtualTerminal;
+import com.cipherquest.player.Player;
+import com.cipherquest.storage.CompletedRun;
+import com.cipherquest.storage.SessionDatabase;
+import com.cipherquest.storage.SessionSnapshot;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 public final class GameSession {
     private final GameEngine engine;
+    private final SessionDatabase database;
     private final SqlKnowledgeCenter knowledgeCenter = new SqlKnowledgeCenter();
+    private ArchiveWalk lastWalk;
+    private boolean persistenceActive;
+    private boolean runRecorded;
 
     public GameSession(GameEngine engine) {
-        this.engine = engine;
+        this(engine, new SessionDatabase());
+    }
+
+    public GameSession(GameEngine engine, SessionDatabase database) {
+        this.engine = Objects.requireNonNull(engine, "engine cannot be null");
+        this.database = Objects.requireNonNull(database, "database cannot be null");
+    }
+
+    public boolean hasActiveSession() {
+        return database.hasActiveSession();
+    }
+
+    public Optional<SessionSnapshot> activeSessionSummary() {
+        return database.loadActiveSession();
     }
 
     public void start() {
-        engine.startNewGame("Agent", CampaignSet.random());
+        runRecorded = false;
+        persistenceActive = true;
+        lastWalk = null;
+        CampaignSet selected = CampaignSet.randomExcluding(database.completedCampaignIds());
+        engine.startNewGame("Agent", selected);
+        saveSnapshot(null);
+    }
+
+    public Optional<SessionSnapshot> resume() {
+        Optional<SessionSnapshot> loaded = database.loadActiveSession();
+        loaded.ifPresent(snapshot -> {
+            runRecorded = false;
+            persistenceActive = true;
+            lastWalk = null;
+            engine.restoreFromSnapshot(snapshot);
+        });
+        return loaded;
+    }
+
+    public void abandonActiveSession() {
+        persistenceActive = false;
+        runRecorded = false;
+        lastWalk = null;
+        database.clearActiveSession();
+    }
+
+    public void saveSnapshot(ArchiveWalk walk) {
+        if (walk != null) {
+            this.lastWalk = walk;
+        }
+        Player player = engine.getPlayer();
+        if (player == null || engine.getGameState() == GameState.NOT_STARTED
+                || engine.getGameState() == GameState.VICTORY || engine.isMainEndingUnlocked()) {
+            return;
+        }
+        persistenceActive = true;
+        ArchiveWalk effectiveWalk = walk != null ? walk : lastWalk;
+        String campaignId = engine.getCampaign().id();
+        Optional<SessionSnapshot> previous = effectiveWalk == null ? database.loadActiveSession()
+                .filter(existing -> existing.campaignId().equals(campaignId)) : Optional.empty();
+
+        double walkX;
+        double walkY;
+        ArchiveWalk.Facing walkFacing;
+        double walkDistance;
+        Set<String> collectedNoteIds;
+        if (effectiveWalk != null) {
+            ArchiveMap.Position pos = effectiveWalk.position();
+            walkX = pos.x();
+            walkY = pos.y();
+            walkFacing = effectiveWalk.facing();
+            walkDistance = effectiveWalk.distanceWalked();
+            collectedNoteIds = effectiveWalk.collectedNoteIds();
+        } else if (previous.isPresent()) {
+            SessionSnapshot prev = previous.get();
+            walkX = prev.walkX();
+            walkY = prev.walkY();
+            walkFacing = prev.walkFacing();
+            walkDistance = prev.walkDistance();
+            collectedNoteIds = prev.collectedNoteIds();
+        } else {
+            ArchiveMap.Position spawn = ArchiveMap.load(engine.getCampaign()).spawn();
+            walkX = spawn.x();
+            walkY = spawn.y();
+            walkFacing = ArchiveWalk.Facing.SOUTH;
+            walkDistance = 0.0;
+            collectedNoteIds = Set.of();
+        }
+
+        Level level = engine.getCurrentLevel();
+        int levelAttempts = level != null ? level.getAttempts() : 0;
+        int levelHintLevel = level != null ? level.getHintLevel() : 0;
+        boolean levelHintUsed = level != null && level.hasUsedHint();
+
+        SessionSnapshot snapshot = new SessionSnapshot(
+                player.getUsername(),
+                campaignId,
+                player.getScore(),
+                player.getHintsUsed(),
+                engine.getCurrentCheckpoint(),
+                player.getCompletedCheckpoints(),
+                player.getUnlockedCheckpoints(),
+                List.copyOf(player.getClueArchive().getDiscoveredClueIds()),
+                engine.isMainEndingUnlocked(),
+                levelAttempts,
+                levelHintLevel,
+                levelHintUsed,
+                walkX,
+                walkY,
+                walkFacing,
+                walkDistance,
+                collectedNoteIds,
+                System.currentTimeMillis()
+        );
+        database.saveActiveSession(snapshot);
+    }
+
+    public void completeCurrentRun(int evidenceCount) {
+        if (runRecorded || engine.getPlayer() == null) {
+            return;
+        }
+        runRecorded = true;
+        persistenceActive = false;
+        Player player = engine.getPlayer();
+        database.recordCompletedRun(new CompletedRun(
+                0,
+                engine.getCampaign().id(),
+                player.getUsername(),
+                player.getScore(),
+                player.getHintsUsed(),
+                Math.max(0, evidenceCount),
+                System.currentTimeMillis()
+        ));
+        database.clearActiveSession();
+        lastWalk = null;
+    }
+
+    public int clearedCampaignCount() {
+        return database.completedCampaignIds().size();
+    }
+
+    public int totalCampaignCount() {
+        return CampaignSet.all().size();
     }
 
     public CampaignSet campaign() {
@@ -87,7 +234,15 @@ public final class GameSession {
     }
 
     public AnswerResult submit(String input) {
-        return engine.submitAnswer(input);
+        AnswerResult result = engine.submitAnswer(input);
+        if (persistenceActive) {
+            if (engine.getGameState() == GameState.VICTORY) {
+                database.clearActiveSession();
+            } else {
+                saveSnapshot(lastWalk);
+            }
+        }
+        return result;
     }
 
     public TerminalSubmission runCommand(String command) {
@@ -109,7 +264,11 @@ public final class GameSession {
     }
 
     public boolean advance() {
-        return engine.advanceToNextCheckpoint();
+        boolean advanced = engine.advanceToNextCheckpoint();
+        if (advanced && persistenceActive) {
+            saveSnapshot(lastWalk);
+        }
+        return advanced;
     }
 
     public HintProgress hintProgress() {
@@ -126,6 +285,9 @@ public final class GameSession {
     public HintProgress revealHint() {
         if (hintProgress().canReveal()) {
             engine.requestHint();
+            if (persistenceActive) {
+                saveSnapshot(lastWalk);
+            }
         }
         return hintProgress();
     }
