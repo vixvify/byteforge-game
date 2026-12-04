@@ -40,6 +40,36 @@
 .mission-support .field-record:focused {
   -fx-border-color: #fff6d3;
 }
+.mission-support .field-dial-box {
+  -fx-background-color: #20263a;
+  -fx-border-color: #536280;
+  -fx-border-radius: 6px;
+  -fx-background-radius: 6px;
+  -fx-padding: 8px 12px;
+}
+.mission-support .field-dial-caption {
+  -fx-font-size: 12px;
+  -fx-text-fill: #ffe0a8;
+}
+.mission-support .field-dial-digit {
+  -fx-font-size: 24px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #83e9ff;
+  -fx-padding: 2px 6px;
+}
+.mission-support .field-dial-step {
+  -fx-background-color: #2e263f;
+  -fx-border-color: #655571;
+  -fx-border-radius: 4px;
+  -fx-background-radius: 4px;
+  -fx-text-fill: #e6dbed;
+  -fx-font-size: 12px;
+  -fx-padding: 2px 12px;
+  -fx-cursor: hand;
+}
+.mission-support .field-dial-step:focused {
+  -fx-border-color: #83e9ff;
+}
 .mission-support .field-journal {
   -fx-text-fill: #ffe0a8;
 }

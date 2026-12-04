@@ -42,8 +42,83 @@ class ArchiveWalkTest {
 
     @Test
     void triangulationAndOrderedEvidenceRejectIncorrectSelections() {
-        assertRecordDesk(1, List.of(3), List.of(2));
-        assertRecordDesk(4, List.of(3, 5, 1), List.of(5, 3, 1));
+        var unordered = new FieldActivity.RecordDesk("คัดซอง", List.of("A", "B", "C"), List.of(0, 2), false);
+        assertTrue(unordered.solvedBy(new FieldActivity.Attempt.Records(List.of(2, 0))));
+        assertFalse(unordered.solvedBy(new FieldActivity.Attempt.Records(List.of(0, 1))));
+        assertFalse(unordered.solvedBy(new FieldActivity.Attempt.Records(List.of(0, 0))));
+
+        var ordered = new FieldActivity.RecordDesk("เรียงลำดับ", List.of("A", "B", "C", "D"), List.of(2, 0, 3), true);
+        assertTrue(ordered.solvedBy(new FieldActivity.Attempt.Records(List.of(2, 0, 3))));
+        assertFalse(ordered.solvedBy(new FieldActivity.Attempt.Records(List.of(0, 2, 3))));
+        assertFalse(ordered.solvedBy(new FieldActivity.Attempt.Records(List.of())));
+    }
+
+    @Test
+    void memoryFloorFlashesSequenceResetsOnMistakeAndSolvesInOrder() {
+        var layout = (RoomWorkshop.Layout.MemoryPath) ((FieldActivity.Workshop) activityAt(4)).layout();
+        RoomWorkshop workshop = layout.begin();
+        assertEquals(RoomWorkshop.Kind.MEMORY, workshop.kind());
+        assertEquals(5, workshop.total());
+        assertEquals(0, workshop.completed());
+        assertEquals(RoomWorkshop.Signal.MEMORY_PREVIEW, workshop.signal());
+        assertTrue(workshop.flashingTile().isEmpty());
+
+        workshop.tick(1.5, new RoomWorkshop.Tile(0, 0));
+        assertEquals(layout.sequence().get(0).tile(), workshop.flashingTile().orElseThrow());
+
+        workshop.tick(1.05, new RoomWorkshop.Tile(0, 0));
+        assertEquals(layout.sequence().get(1).tile(), workshop.flashingTile().orElseThrow());
+
+        workshop.tick(6.0, new RoomWorkshop.Tile(0, 0));
+        assertTrue(workshop.flashingTile().isEmpty());
+        assertEquals(RoomWorkshop.Signal.READY, workshop.signal());
+
+        workshop.tick(0.1, layout.sequence().get(0).tile());
+        assertEquals(1, workshop.completed());
+        assertEquals(RoomWorkshop.Signal.MEMORY_STEP, workshop.signal());
+
+        workshop.tick(0.1, layout.sequence().get(0).tile());
+        assertEquals(1, workshop.completed());
+
+        workshop.tick(0.1, layout.sequence().get(2).tile());
+        assertEquals(1, workshop.completed());
+        assertEquals(RoomWorkshop.Signal.MEMORY_MISTAKE, workshop.signal());
+        assertEquals(layout.sequence().get(2).tile(), workshop.mistakeTile().orElseThrow());
+        assertTrue(workshop.flashingTile().isEmpty());
+
+        workshop.tick(0.1, layout.sequence().get(1).tile());
+        assertEquals(1, workshop.completed());
+        assertFalse(workshop.solved());
+
+        workshop = layout.begin();
+        assertTrue(workshop.mistakeTile().isEmpty());
+        workshop.tick(1.5, new RoomWorkshop.Tile(0, 0));
+        assertEquals(layout.sequence().get(0).tile(), workshop.flashingTile().orElseThrow());
+
+        workshop.tick(6.0, new RoomWorkshop.Tile(0, 0));
+        for (var pad : layout.sequence()) {
+            workshop.tick(0.1, pad.tile());
+        }
+        assertTrue(workshop.solved());
+        assertEquals(5, workshop.completed());
+        assertTrue(workshop.flashingTile().isEmpty());
+    }
+
+    @Test
+    void dialLockEvaluatesExactAndMisplacedDigits() {
+        var lock = (FieldActivity.DialLock) activityAt(1);
+        assertEquals(List.of(7, 4, 2, 5), lock.code());
+        assertFalse(lock.solvedBy(new FieldActivity.Attempt.Code(List.of(7, 2, 4, 9))));
+        assertEquals(1, lock.exactMatches(List.of(7, 2, 4, 9)));
+        assertEquals(2, lock.misplacedMatches(List.of(7, 2, 4, 9)));
+        assertEquals(1, lock.exactMatches(List.of(7, 7, 7, 7)));
+        assertEquals(0, lock.misplacedMatches(List.of(7, 7, 7, 7)));
+        assertEquals(0, lock.exactMatches(List.of(4, 7, 7, 7)));
+        assertEquals(2, lock.misplacedMatches(List.of(4, 7, 7, 7)));
+        assertTrue(lock.solvedBy(new FieldActivity.Attempt.Code(List.of(7, 4, 2, 5))));
+        assertThrows(IllegalArgumentException.class, () -> new FieldActivity.DialLock(" ", List.of(1, 2, 3, 4)));
+        assertThrows(IllegalArgumentException.class, () -> new FieldActivity.DialLock("lock", List.of(1, 2, 3)));
+        assertThrows(IllegalArgumentException.class, () -> new FieldActivity.DialLock("lock", List.of(1, 2, 3, 10)));
     }
 
     @Test
@@ -166,13 +241,6 @@ class ArchiveWalkTest {
         for (int slices = 0; slices < tiles * 5; slices++) {
             walk.move(horizontal, vertical, 1.0 / 22.0, gate -> true);
         }
-    }
-
-    private static void assertRecordDesk(int checkpoint, List<Integer> correct, List<Integer> incorrect) {
-        FieldActivity desk = activityAt(checkpoint);
-        assertTrue(desk.solvedBy(new FieldActivity.Attempt.Records(correct)));
-        assertFalse(desk.solvedBy(new FieldActivity.Attempt.Records(incorrect)));
-        assertFalse(desk.solvedBy(new FieldActivity.Attempt.Records(List.of())));
     }
 
     private static FieldActivity activityAt(int checkpoint) {

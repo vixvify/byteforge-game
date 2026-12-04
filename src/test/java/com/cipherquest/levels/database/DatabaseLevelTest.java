@@ -37,14 +37,15 @@ class DatabaseLevelTest {
 
         try (DatabaseLevel m02 = new DatabaseLevel(4)) {
             m02.loadChallenge();
-            assertTrue(
+            assertFalse(
                     m02.getTask().contains("สัญลักษณ์"),
-                    "M02 task must keep the non-spoiler 'สัญลักษณ์' filter requirement"
+                    "M02 task should not include Thai keyword hint"
             );
             assertFalse(
                     m02.getTask().contains("symbol"),
                     "The activity should reveal the exact search keyword"
             );
+            assertTrue(m02.getTask().contains("explorer_id") && m02.getTask().contains("message"));
         }
     }
 

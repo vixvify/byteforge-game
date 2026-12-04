@@ -12,7 +12,7 @@ class ResourceLoaderTest {
     void testLoadPropertiesSuccess() {
         Properties props = ResourceLoader.loadProperties("/data/campaigns/original/campaign.properties");
         assertNotNull(props);
-        assertEquals("Operation Caesar", props.getProperty("mission.1.title"));
+        assertEquals("Passkey — ปฏิบัติการคลังความทรงจำ", props.getProperty("mission.1.title"));
     }
 
     @Test
