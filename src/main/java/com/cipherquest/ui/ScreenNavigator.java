@@ -32,6 +32,8 @@ public class ScreenNavigator {
     private static int archiveArrival;
     private static boolean victoryScreenActive;
     private static boolean pauseMenuOpen;
+    private static Runnable activePauseHook;
+    private static Runnable activeResumeHook;
 
     public static GameSession session() {
         return session;
@@ -61,6 +63,16 @@ public class ScreenNavigator {
         return archiveWalk != null && !victoryScreenActive;
     }
 
+    public static void setActivePauseHooks(Runnable onPause, Runnable onResume) {
+        activePauseHook = onPause;
+        activeResumeHook = onResume;
+    }
+
+    public static void clearActivePauseHooks() {
+        activePauseHook = null;
+        activeResumeHook = null;
+    }
+
     public static void openPauseMenu(Runnable onResume) {
         openPauseMenu(onResume, MissionSupportDialog::showPauseMenu, Platform::exit);
     }
@@ -74,6 +86,9 @@ public class ScreenNavigator {
             return;
         }
         pauseMenuOpen = true;
+        if (activePauseHook != null) {
+            activePauseHook.run();
+        }
         MissionSupportDialog.ExitAction choice;
         try {
             choice = prompt.apply(primaryStage);
@@ -90,8 +105,9 @@ public class ScreenNavigator {
                 exitAction.run();
             }
             case RESUME -> {
-                if (onResume != null) {
-                    onResume.run();
+                Runnable resumeCallback = onResume != null ? onResume : activeResumeHook;
+                if (resumeCallback != null) {
+                    resumeCallback.run();
                 }
             }
         }
@@ -117,6 +133,7 @@ public class ScreenNavigator {
         if (archiveWalk != null) {
             saveCurrentSnapshot();
         }
+        clearActivePauseHooks();
         archiveWalk = null;
         archiveArrival = 0;
         victoryScreenActive = false;

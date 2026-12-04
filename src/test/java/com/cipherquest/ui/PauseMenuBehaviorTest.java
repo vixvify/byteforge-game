@@ -3,8 +3,13 @@ package com.cipherquest.ui;
 import com.cipherquest.core.GameEngine;
 import com.cipherquest.core.GameSession;
 import com.cipherquest.storage.SessionDatabase;
+import com.cipherquest.ui.shared.MissionSupportDialog;
 import com.cipherquest.ui.shared.MissionSupportDialog.ExitAction;
 import javafx.application.Platform;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
 import javafx.stage.WindowEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -13,6 +18,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -43,6 +50,7 @@ class PauseMenuBehaviorTest {
 
     @AfterEach
     void tearDown() {
+        ScreenNavigator.clearActivePauseHooks();
         ScreenNavigator.navigateToMainMenu();
         testDb.clearActiveSession();
         ScreenNavigator.setSession(originalSession);
@@ -113,5 +121,46 @@ class PauseMenuBehaviorTest {
         javafx.scene.control.Button menuButton = (javafx.scene.control.Button) root.lookup("#menuButton");
         assertNotNull(menuButton);
         assertEquals("เมนู", menuButton.getText());
+    }
+
+    @Test
+    void pauseMenuDialogMarksResumeAsDefaultAndExitAsNonDefault() throws Exception {
+        CompletableFuture<Dialog<ExitAction>> future = new CompletableFuture<>();
+        Platform.runLater(() -> {
+            try {
+                future.complete(MissionSupportDialog.createPauseMenuDialog(null));
+            } catch (Throwable error) {
+                future.completeExceptionally(error);
+            }
+        });
+        Dialog<ExitAction> dialog = future.get(5, TimeUnit.SECONDS);
+        var pane = dialog.getDialogPane();
+        ButtonType resumeType = pane.getButtonTypes().stream()
+                .filter(type -> "เล่นต่อ".equals(type.getText()))
+                .findFirst()
+                .orElseThrow();
+        ButtonType exitType = pane.getButtonTypes().stream()
+                .filter(type -> "ออกจากเกม".equals(type.getText()))
+                .findFirst()
+                .orElseThrow();
+
+        assertTrue(((Button) pane.lookupButton(resumeType)).isDefaultButton());
+        assertFalse(((Button) pane.lookupButton(exitType)).isDefaultButton());
+        assertNotEquals(ButtonBar.ButtonData.OK_DONE, exitType.getButtonData());
+    }
+
+    @Test
+    void windowCloseInvokesActivePauseAndResumeHooks() {
+        ScreenNavigator.startExploration();
+        AtomicInteger paused = new AtomicInteger(0);
+        AtomicInteger resumed = new AtomicInteger(0);
+        ScreenNavigator.setActivePauseHooks(paused::incrementAndGet, resumed::incrementAndGet);
+
+        WindowEvent closeEvent = new WindowEvent(null, WindowEvent.WINDOW_CLOSE_REQUEST);
+        ScreenNavigator.handleWindowCloseRequest(closeEvent, w -> ExitAction.RESUME, () -> {});
+
+        assertTrue(closeEvent.isConsumed());
+        assertEquals(1, paused.get());
+        assertEquals(1, resumed.get());
     }
 }

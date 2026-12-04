@@ -116,8 +116,10 @@ public class ArchiveController {
                 updateDisplay.stop();
                 clearKeys();
                 lastFrame = 0;
+                ScreenNavigator.clearActivePauseHooks();
                 ScreenNavigator.saveCurrentSnapshot();
             } else {
+                ScreenNavigator.setActivePauseHooks(this::pauseForModal, this::resumeWorkshop);
                 animation.start();
                 if (archiveUpdate.isVisible()) {
                     updateDisplay.playFromStart();
@@ -178,14 +180,9 @@ public class ArchiveController {
             clearKeys();
             showPrompt();
             event.consume();
-        } else if (walk.workshop().isPresent() && code == KeyCode.ESCAPE) {
-            walk.leaveWorkshop();
-            clearKeys();
-            showPrompt();
-            event.consume();
         } else if (code == KeyCode.ESCAPE) {
             event.consume();
-            onOpenPauseMenu();
+            handleEscapeKey(this::onOpenPauseMenu);
         }
     }
 
@@ -274,6 +271,11 @@ public class ArchiveController {
         showPickup(reward.title(), reward.text());
     }
 
+    private void pauseForModal() {
+        clearKeys();
+        workshopPaused = true;
+    }
+
     private void resumeWorkshop() {
         workshopPaused = false;
         archiveRoot.requestFocus();
@@ -287,9 +289,22 @@ public class ArchiveController {
 
     @FXML
     private void onOpenPauseMenu() {
-        clearKeys();
-        workshopPaused = true;
+        if (!ScreenNavigator.isInGameplay()) {
+            return;
+        }
+        pauseForModal();
         ScreenNavigator.openPauseMenu(this::resumeWorkshop);
+    }
+
+    boolean handleEscapeKey(Runnable openPauseAction) {
+        if (walk.workshop().isPresent()) {
+            walk.leaveWorkshop();
+            clearKeys();
+            showPrompt();
+            return true;
+        }
+        openPauseAction.run();
+        return false;
     }
 
     @FXML

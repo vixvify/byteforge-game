@@ -28,6 +28,10 @@ public final class MissionSupportDialog {
     private MissionSupportDialog() {}
 
     public static ExitAction showPauseMenu(Window owner) {
+        return createPauseMenuDialog(owner).showAndWait().orElse(ExitAction.RESUME);
+    }
+
+    public static Dialog<ExitAction> createPauseMenuDialog(Window owner) {
         Dialog<ExitAction> dialog = new Dialog<>();
         if (owner != null) {
             dialog.initOwner(owner);
@@ -49,8 +53,15 @@ public final class MissionSupportDialog {
 
         ButtonType resumeButton = new ButtonType("เล่นต่อ", ButtonBar.ButtonData.CANCEL_CLOSE);
         ButtonType mainMenuButton = new ButtonType("กลับหน้าหลัก", ButtonBar.ButtonData.OTHER);
-        ButtonType exitButton = new ButtonType("ออกจากเกม", ButtonBar.ButtonData.OK_DONE);
+        ButtonType exitButton = new ButtonType("ออกจากเกม", ButtonBar.ButtonData.OTHER);
         pane.getButtonTypes().addAll(resumeButton, mainMenuButton, exitButton);
+
+        if (pane.lookupButton(resumeButton) instanceof Button resumeBtn) {
+            resumeBtn.setDefaultButton(true);
+        }
+        if (pane.lookupButton(exitButton) instanceof Button exitBtn) {
+            exitBtn.setDefaultButton(false);
+        }
 
         dialog.setResultConverter(button -> {
             if (button == mainMenuButton) {
@@ -61,7 +72,7 @@ public final class MissionSupportDialog {
             }
             return ExitAction.RESUME;
         });
-        return dialog.showAndWait().orElse(ExitAction.RESUME);
+        return dialog;
     }
 
     public static void showControls(Node owner) {
