@@ -48,6 +48,7 @@ public class ArchiveController {
     @FXML private Label promptDetail;
     @FXML private Button interactButton;
     @FXML private Button soundButton;
+    @FXML private Button menuButton;
 
     private final Set<KeyCode> keys = EnumSet.noneOf(KeyCode.class);
     private final Properties stationNames = ResourceLoader.loadProperties("/data/exploration/stations.properties");
@@ -75,6 +76,9 @@ public class ArchiveController {
         showEvidenceCount();
         showPrompt();
         GameAudio.updateButton(soundButton);
+        if (menuButton != null) {
+            Tooltip.install(menuButton, new Tooltip("เมนูหยุดเกม / ออก (Esc)"));
+        }
 
         mapCanvas.widthProperty().bind(mapPane.widthProperty().subtract(2));
         mapCanvas.heightProperty().bind(mapPane.heightProperty().subtract(2));
@@ -112,8 +116,10 @@ public class ArchiveController {
                 updateDisplay.stop();
                 clearKeys();
                 lastFrame = 0;
+                ScreenNavigator.clearActivePauseHooks();
                 ScreenNavigator.saveCurrentSnapshot();
             } else {
+                ScreenNavigator.setActivePauseHooks(this::pauseForModal, this::resumeWorkshop);
                 animation.start();
                 if (archiveUpdate.isVisible()) {
                     updateDisplay.playFromStart();
@@ -174,11 +180,9 @@ public class ArchiveController {
             clearKeys();
             showPrompt();
             event.consume();
-        } else if (walk.workshop().isPresent() && code == KeyCode.ESCAPE) {
-            walk.leaveWorkshop();
-            clearKeys();
-            showPrompt();
+        } else if (code == KeyCode.ESCAPE) {
             event.consume();
+            handleEscapeKey(this::onOpenPauseMenu);
         }
     }
 
@@ -267,6 +271,11 @@ public class ArchiveController {
         showPickup(reward.title(), reward.text());
     }
 
+    private void pauseForModal() {
+        clearKeys();
+        workshopPaused = true;
+    }
+
     private void resumeWorkshop() {
         workshopPaused = false;
         archiveRoot.requestFocus();
@@ -276,6 +285,26 @@ public class ArchiveController {
     private void onToggleSound() {
         GameAudio.toggle(soundButton);
         archiveRoot.requestFocus();
+    }
+
+    @FXML
+    private void onOpenPauseMenu() {
+        if (!ScreenNavigator.isInGameplay()) {
+            return;
+        }
+        pauseForModal();
+        ScreenNavigator.openPauseMenu(this::resumeWorkshop);
+    }
+
+    boolean handleEscapeKey(Runnable openPauseAction) {
+        if (walk.workshop().isPresent()) {
+            walk.leaveWorkshop();
+            clearKeys();
+            showPrompt();
+            return true;
+        }
+        openPauseAction.run();
+        return false;
     }
 
     @FXML
