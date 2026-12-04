@@ -6,6 +6,7 @@ import com.cipherquest.levels.Level;
 import com.cipherquest.levels.LevelFactory;
 import com.cipherquest.levels.LevelManager;
 import com.cipherquest.player.Player;
+import com.cipherquest.storage.SessionSnapshot;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -286,6 +287,47 @@ public class GameEngine {
         this.currentCheckpoint = targetCp;
         loadCheckpoint(this.currentCheckpoint);
         return true;
+    }
+
+    public void restoreFromSnapshot(SessionSnapshot snapshot) {
+        Objects.requireNonNull(snapshot, "snapshot cannot be null");
+        this.campaign = CampaignSet.fromId(snapshot.campaignId());
+        this.player = new Player(snapshot.username(), this.campaign);
+        this.player.restoreState(
+                snapshot.score(),
+                snapshot.hintsUsed(),
+                snapshot.completedCheckpoints(),
+                snapshot.unlockedCheckpoints(),
+                snapshot.discoveredClueIds()
+        );
+        int totalCheckpoints = levelFactory.getTotalCheckpoints();
+        for (int cp : this.player.getCompletedCheckpoints()) {
+            if (cp < totalCheckpoints) {
+                this.player.unlockCheckpoint(cp + 1);
+            }
+        }
+        this.mainEndingUnlocked = snapshot.mainEndingUnlocked()
+                || this.player.hasCompletedCheckpoint(totalCheckpoints);
+
+        int targetCp = snapshot.currentCheckpoint();
+        if (targetCp < 1 || targetCp > totalCheckpoints || !isCheckpointUnlocked(targetCp)) {
+            targetCp = STARTING_CHECKPOINT;
+            for (int cp = totalCheckpoints; cp >= 1; cp--) {
+                if (isCheckpointUnlocked(cp)) {
+                    targetCp = cp;
+                    break;
+                }
+            }
+        }
+        this.currentCheckpoint = targetCp;
+        loadCheckpoint(this.currentCheckpoint);
+        if (this.currentLevel != null) {
+            this.currentLevel.restoreProgressState(
+                    snapshot.levelAttempts(),
+                    snapshot.levelHintLevel(),
+                    snapshot.levelHintUsed()
+            );
+        }
     }
 
     public void setLevelFactory(LevelFactory levelFactory) {

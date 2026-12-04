@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.IntPredicate;
+import java.util.stream.Collectors;
 
 public final class ArchiveWalk {
     private static final double SPEED = 4.4;
@@ -81,6 +82,37 @@ public final class ArchiveWalk {
 
     public int collectedEvidenceCount() {
         return collectedNotes.size();
+    }
+
+    public Set<String> collectedNoteIds() {
+        return Set.copyOf(collectedNotes);
+    }
+
+    public void restore(double savedX, double savedY, Facing savedFacing, double savedDistance,
+                        Set<String> noteIds, IntPredicate isUnlocked) {
+        leaveWorkshop();
+        collectedNotes.clear();
+        if (noteIds != null && !noteIds.isEmpty()) {
+            Set<String> validIds = map.fieldNotes().stream().map(FieldNote::id).collect(Collectors.toSet());
+            for (String id : noteIds) {
+                if (id != null && validIds.contains(id)) {
+                    collectedNotes.add(id);
+                }
+            }
+        }
+        facing = savedFacing == null ? Facing.SOUTH : savedFacing;
+        distance = Double.isFinite(savedDistance) ? Math.max(0.0, savedDistance) : 0.0;
+        IntPredicate gateCheck = isUnlocked == null ? checkpoint -> checkpoint == 1 : isUnlocked;
+        if (Double.isFinite(savedX) && Double.isFinite(savedY)
+                && savedX >= 0 && savedX < map.width()
+                && savedY >= 0 && savedY < map.height()
+                && moveClear(savedX, savedY, 0, 0, false, gateCheck)) {
+            x = savedX;
+            y = savedY;
+        } else {
+            x = map.spawn().x();
+            y = map.spawn().y();
+        }
     }
 
     public List<FieldNote> uncollectedNotes(int checkpoint) {

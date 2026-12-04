@@ -109,6 +109,14 @@ public abstract class BaseLevel implements Level {
     }
 
     @Override
+    public void restoreProgressState(int attempts, int hintLevel, boolean hintUsed) {
+        this.attempts = Math.max(0, attempts);
+        int maxHints = getMaxHintLevel();
+        this.currentHintLevel = Math.max(0, Math.min(hintLevel, maxHints));
+        this.hintUsed = hintUsed || this.currentHintLevel > 0;
+    }
+
+    @Override
     public void markCompleted() {
         this.completed = true;
     }

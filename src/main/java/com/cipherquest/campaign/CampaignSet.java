@@ -5,6 +5,7 @@ import com.cipherquest.util.ResourceLoader;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class CampaignSet {
@@ -25,8 +26,23 @@ public final class CampaignSet {
         this.content = ResourceLoader.loadProperties(DIRECTORY + id + "/campaign.properties");
     }
 
+    public static List<CampaignSet> all() {
+        return SETS;
+    }
+
     public static CampaignSet random() {
         return SETS.get(ThreadLocalRandom.current().nextInt(SETS.size()));
+    }
+
+    public static CampaignSet randomExcluding(Set<String> excludedIds) {
+        if (excludedIds == null || excludedIds.isEmpty()) {
+            return random();
+        }
+        List<CampaignSet> candidates = SETS.stream()
+                .filter(set -> !excludedIds.contains(set.id))
+                .toList();
+        List<CampaignSet> pool = candidates.isEmpty() ? SETS : candidates;
+        return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
     }
 
     public static CampaignSet fromId(String id) {
