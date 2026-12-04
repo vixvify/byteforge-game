@@ -3,6 +3,7 @@ package com.cipherquest.exploration;
 import java.util.HashSet;
 import java.util.List;
 import java.util.ArrayDeque;
+import java.util.Objects;
 import java.util.Set;
 
 public sealed interface FieldActivity {
@@ -111,6 +112,9 @@ public sealed interface FieldActivity {
     /** Four-digit tumbler lock that evaluates exact and misplaced digit matches. */
     record DialLock(String task, List<Integer> code) implements FieldActivity {
         public DialLock {
+            if (task == null || task.isBlank()) {
+                throw new IllegalArgumentException("Invalid dial lock task");
+            }
             code = List.copyOf(code);
             if (code.size() != 4 || code.stream().anyMatch(digit -> digit < 0 || digit > 9)) {
                 throw new IllegalArgumentException("Invalid dial lock code");
@@ -118,6 +122,7 @@ public sealed interface FieldActivity {
         }
 
         public int exactMatches(List<Integer> guess) {
+            Objects.requireNonNull(guess, "guess");
             int exact = 0;
             for (int i = 0; i < Math.min(code.size(), guess.size()); i++) {
                 if (code.get(i).equals(guess.get(i))) {
@@ -128,6 +133,7 @@ public sealed interface FieldActivity {
         }
 
         public int misplacedMatches(List<Integer> guess) {
+            Objects.requireNonNull(guess, "guess");
             int[] codeCounts = new int[10];
             int[] guessCounts = new int[10];
             for (int i = 0; i < code.size(); i++) {

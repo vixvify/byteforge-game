@@ -42,6 +42,10 @@ class ArchiveWalkTest {
 
     @Test
     void triangulationAndOrderedEvidenceRejectIncorrectSelections() {
+        var unordered = new FieldActivity.RecordDesk("คัดซอง", List.of("A", "B", "C"), List.of(0, 2), false);
+        assertTrue(unordered.solvedBy(new FieldActivity.Attempt.Records(List.of(2, 0))));
+        assertFalse(unordered.solvedBy(new FieldActivity.Attempt.Records(List.of(0, 1))));
+        assertFalse(unordered.solvedBy(new FieldActivity.Attempt.Records(List.of(0, 0))));
         assertRecordDesk(4, List.of(3, 5, 1), List.of(5, 3, 1));
     }
 
@@ -52,7 +56,14 @@ class ArchiveWalkTest {
         assertFalse(lock.solvedBy(new FieldActivity.Attempt.Code(List.of(7, 2, 4, 9))));
         assertEquals(1, lock.exactMatches(List.of(7, 2, 4, 9)));
         assertEquals(2, lock.misplacedMatches(List.of(7, 2, 4, 9)));
+        assertEquals(1, lock.exactMatches(List.of(7, 7, 7, 7)));
+        assertEquals(0, lock.misplacedMatches(List.of(7, 7, 7, 7)));
+        assertEquals(0, lock.exactMatches(List.of(4, 7, 7, 7)));
+        assertEquals(2, lock.misplacedMatches(List.of(4, 7, 7, 7)));
         assertTrue(lock.solvedBy(new FieldActivity.Attempt.Code(List.of(7, 4, 2, 5))));
+        assertThrows(IllegalArgumentException.class, () -> new FieldActivity.DialLock(" ", List.of(1, 2, 3, 4)));
+        assertThrows(IllegalArgumentException.class, () -> new FieldActivity.DialLock("lock", List.of(1, 2, 3)));
+        assertThrows(IllegalArgumentException.class, () -> new FieldActivity.DialLock("lock", List.of(1, 2, 3, 10)));
     }
 
     @Test

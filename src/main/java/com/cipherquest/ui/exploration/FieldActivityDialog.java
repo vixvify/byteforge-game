@@ -230,8 +230,8 @@ final class FieldActivityDialog {
         return new VBox(8, board, state);
     }
 
-    private static VBox dialPanel(FieldActivity.DialLock lock, Button confirm, Dialog<Void> dialog,
-                                  Predicate<FieldActivity.Attempt> submit, Label feedback) {
+    static VBox dialPanel(FieldActivity.DialLock lock, Button confirm, Dialog<Void> dialog,
+                          Predicate<FieldActivity.Attempt> submit, Label feedback) {
         int[] digits = {0, 0, 0, 0};
         int[] attempts = {0};
         HBox tumblers = new HBox(14);
@@ -244,16 +244,16 @@ final class FieldActivityDialog {
             value.setId("dialValue" + slot);
             value.getStyleClass().add("field-dial-digit");
             Button up = action("▲", "dialUp" + slot, "field-dial-step");
+            up.setAccessibleText("เพิ่มหลักที่ " + (slot + 1));
             Button down = action("▼", "dialDown" + slot, "field-dial-step");
+            down.setAccessibleText("ลดหลักที่ " + (slot + 1));
             up.setOnAction(event -> {
                 digits[slot] = (digits[slot] + 1) % 10;
                 value.setText(Integer.toString(digits[slot]));
-                feedback.setText("");
             });
             down.setOnAction(event -> {
                 digits[slot] = (digits[slot] + 9) % 10;
                 value.setText(Integer.toString(digits[slot]));
-                feedback.setText("");
             });
             VBox column = new VBox(6, caption, up, value, down);
             column.setAlignment(Pos.CENTER);
@@ -261,6 +261,7 @@ final class FieldActivityDialog {
             tumblers.getChildren().add(column);
         }
         Label state = MissionSupportDialog.paragraph("หมุนตัวเลขทั้ง 4 หลักตามเบาะแสในสมุดภาคสนาม แล้วกดปลดล็อก");
+        state.setId("dialState");
         confirm.setId("confirmDial");
         confirm.setText("ปลดล็อกรหัส");
         confirm.setDisable(false);
@@ -268,13 +269,16 @@ final class FieldActivityDialog {
             event.consume();
             List<Integer> guess = List.of(digits[0], digits[1], digits[2], digits[3]);
             if (submit.test(new FieldActivity.Attempt.Code(guess))) {
-                dialog.close();
+                if (dialog != null) {
+                    dialog.close();
+                }
             } else {
                 attempts[0]++;
                 int exact = lock.exactMatches(guess);
                 int misplaced = lock.misplacedMatches(guess);
-                feedback.setText(ThaiTypography.withWordBreaks(
-                        "รหัสยังไม่ถูกต้อง (ครั้งที่ " + attempts[0] + ") — ตรงตำแหน่ง " + exact
+                String guessText = "" + digits[0] + digits[1] + digits[2] + digits[3];
+                state.setText(ThaiTypography.withWordBreaks(
+                        "ครั้งที่ " + attempts[0] + " (" + guessText + ") — ตรงตำแหน่ง " + exact
                                 + "/4 หลัก · เลขถูกแต่ผิดตำแหน่ง " + misplaced + " หลัก"));
             }
         });

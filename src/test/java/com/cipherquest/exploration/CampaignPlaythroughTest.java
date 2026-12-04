@@ -13,6 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
@@ -111,10 +112,11 @@ class CampaignPlaythroughTest {
 
     @Test
     void randomCampaignDoesNotRepeatConsecutivelyAndCoversAllSets() {
+        Path bagFile = tempDir.resolve("campaign-bag.properties");
         Set<String> firstBatch = new HashSet<>();
         CampaignSet previous = null;
         for (int i = 0; i < 20; i++) {
-            CampaignSet picked = CampaignSet.random();
+            CampaignSet picked = CampaignSet.random(bagFile);
             assertNotNull(picked);
             if (previous != null) {
                 assertNotSame(previous, picked, "CampaignSet.random() repeated consecutively at iteration " + i);
@@ -124,6 +126,7 @@ class CampaignPlaythroughTest {
             }
             previous = picked;
         }
+        assertTrue(Files.isRegularFile(bagFile));
         assertEquals(Set.of("original", "solar", "lunar", "signal", "forge"), firstBatch);
     }
 
