@@ -13,9 +13,14 @@ mmdc -i docs/class-diagram-source.md -o target/class-diagram.md -a docs/diagrams
 flowchart TD
     Main["Main"] --> UI["ui<br/>ScreenNavigator และ controller"]
     UI --> Core["core<br/>GameSession / GameEngine"]
+    UI --> Exploration["exploration<br/>ArchiveMap / ArchiveWalk / RoomWorkshop"]
+    Core --> Campaign["campaign<br/>CampaignSet"]
+    Core --> Storage["storage<br/>SessionDatabase / SessionSnapshot / CompletedRun"]
     Core --> Level["levels<br/>LevelFactory / LevelManager"]
     Core --> Knowledge["knowledge<br/>SqlKnowledgeCenter"]
     Core --> Player["player / clues<br/>Player / ClueArchive"]
+    Exploration --> Campaign
+    Level --> Campaign
     Level --> Resources["util<br/>ResourceLoader"]
     Knowledge --> Resources
     Player --> Resources
@@ -241,8 +246,70 @@ classDiagram
     ScoreCalculator <|.. DefaultScoreCalculator
     ScoreCalculator <|.. StrictScoreCalculator
     GameEngine --> ProgressSaveManager : saves and restores progress
+    GameEngine ..> SessionSnapshot : restores state
+    GameEngine --> CampaignSet : selects campaign
     GameEngine --> Player
     Player *-- ClueArchive
     ClueArchive --> Clue : catalog and discoveries
     GameEngine ..> AnswerResult : returns
+```
+
+## 6. ระบบบันทึก Session Snapshot และประวัติรอบที่เล่นจบ
+
+```mermaid
+classDiagram
+    class GameSession {
+        -GameEngine engine
+        -SessionDatabase database
+        +start()
+        +resume() Optional~SessionSnapshot~
+        +saveSnapshot(ArchiveWalk walk)
+        +completeCurrentRun(int evidenceCount)
+    }
+
+    class SessionDatabase {
+        -Path dbPath
+        +hasActiveSession() boolean
+        +saveActiveSession(SessionSnapshot snapshot)
+        +loadActiveSession() Optional~SessionSnapshot~
+        +clearActiveSession()
+        +recordCompletedRun(CompletedRun run)
+        +listCompletedRuns() List~CompletedRun~
+        +completedCampaignIds() Set~String~
+    }
+
+    class SessionSnapshot {
+        <<record>>
+        String campaignId
+        int score
+        int currentCheckpoint
+        double walkX
+        double walkY
+        Set~String~ collectedNoteIds
+    }
+
+    class CompletedRun {
+        <<record>>
+        String campaignId
+        String username
+        int score
+        int hintsUsed
+        int evidenceCount
+    }
+
+    class ArchiveWalk {
+        +position() Position
+        +collectedNoteIds() Set~String~
+        +restore(...)
+    }
+
+    class CampaignSet {
+        +randomExcluding(Set~String~ excludedIds)$ CampaignSet
+    }
+
+    GameSession --> SessionDatabase : persists via SQLite
+    GameSession ..> ArchiveWalk : captures and restores
+    GameSession ..> CampaignSet : picks unplayed campaign
+    SessionDatabase ..> SessionSnapshot : stores active_session
+    SessionDatabase ..> CompletedRun : stores completed_runs
 ```

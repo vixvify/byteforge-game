@@ -28,7 +28,7 @@
 
 [![คลาส Game Engine และความคืบหน้า](diagrams/class-diagram-5.svg)](diagrams/class-diagram-5.svg)
 
-หลังตรวจคำตอบถูก `GameEngine` คำนวณคะแนน ปลดล็อกด่านถัดไปและเบาะแสตามภารกิจ แล้วบันทึกความคืบหน้า เมื่อสถานะเปลี่ยนเป็น `VICTORY` ในด่านสุดท้าย `ScreenNavigator` เปิดหน้าสรุปผลที่ `VictoryScreenController` อ่านสถิติจาก `GameEngine`
+หลังตรวจคำตอบถูก `GameEngine` คำนวณคะแนน ปลดล็อกด่านถัดไปและเบาะแสตามภารกิจ แล้วบันทึกความคืบหน้า ฝั่ง `GameSession` เชื่อมกับ `SessionDatabase` (`storage/`) เพื่อบันทึก snapshot ระหว่างเล่นลง SQLite (`~/.cipherquest/byteforge.db`) รวมทั้งตำแหน่งเดินในโถง 2 มิติ (`ArchiveWalk`) และเมื่อเคลียร์ด่านสุดท้าย (`VICTORY`) ระบบจะบันทึกรอบที่จบลง `completed_runs` พร้อมล้าง `active_session` ให้เริ่มแคมเปญใหม่ผ่าน `CampaignSet.randomExcluding(...)` ได้ทันที
 
 ## 6. รูปแบบที่ใช้ในโค้ด
 
