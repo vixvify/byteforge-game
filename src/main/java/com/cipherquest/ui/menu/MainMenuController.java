@@ -125,9 +125,7 @@ public class MainMenuController {
             startButton.setText("เล่นต่อ  →");
             newGameButton.setVisible(true);
             newGameButton.setManaged(true);
-            sessionStatusLabel.setText("แคมเปญ " + snap.campaignId()
-                    + " · ด่าน " + displayCheckpoint + "/" + total
-                    + " · " + snap.score() + " คะแนน");
+            sessionStatusLabel.setText("ด่าน " + displayCheckpoint + "/" + total);
             sessionStatusLabel.setVisible(true);
             sessionStatusLabel.setManaged(true);
         } else {
@@ -205,6 +203,11 @@ public class MainMenuController {
     @FXML
     private void onToggleSound() {
         GameAudio.toggle(soundButton);
+    }
+
+    @FXML
+    private void onExitGame() {
+        Platform.exit();
     }
 
     @FXML

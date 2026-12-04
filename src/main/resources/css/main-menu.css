@@ -107,9 +107,11 @@
   -fx-background-color: #514164;
   -fx-border-color: #d6a9ff;
 }
-.hero-sound {
+.hero-utilities {
   -fx-translate-x: -20px;
   -fx-translate-y: 18px;
+}
+.hero-utility-button {
   -fx-background-color: #171427;
   -fx-background-radius: 5px;
   -fx-border-color: #6a5c84;
@@ -118,7 +120,7 @@
   -fx-text-fill: #e6def3;
   -fx-cursor: hand;
 }
-.hero-sound:hover, .hero-sound:focused {
+.hero-utility-button:hover, .hero-utility-button:focused {
   -fx-border-color: #c8f682;
 }
 .main-root:compact .hero-layout {
