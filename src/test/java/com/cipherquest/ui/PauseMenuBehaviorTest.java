@@ -105,4 +105,13 @@ class PauseMenuBehaviorTest {
         }, () -> {});
         assertEquals(1, promptCalls.get());
     }
+
+    @Test
+    void archiveScreenIncludesMenuButtonForPauseModal() throws Exception {
+        javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(getClass().getResource("/fxml/archive-screen.fxml"));
+        javafx.scene.Parent root = loader.load();
+        javafx.scene.control.Button menuButton = (javafx.scene.control.Button) root.lookup("#menuButton");
+        assertNotNull(menuButton);
+        assertEquals("เมนู", menuButton.getText());
+    }
 }

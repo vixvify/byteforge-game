@@ -48,6 +48,7 @@ public class ArchiveController {
     @FXML private Label promptDetail;
     @FXML private Button interactButton;
     @FXML private Button soundButton;
+    @FXML private Button menuButton;
 
     private final Set<KeyCode> keys = EnumSet.noneOf(KeyCode.class);
     private final Properties stationNames = ResourceLoader.loadProperties("/data/exploration/stations.properties");
@@ -75,6 +76,9 @@ public class ArchiveController {
         showEvidenceCount();
         showPrompt();
         GameAudio.updateButton(soundButton);
+        if (menuButton != null) {
+            Tooltip.install(menuButton, new Tooltip("เมนูหยุดเกม / ออก (Esc)"));
+        }
 
         mapCanvas.widthProperty().bind(mapPane.widthProperty().subtract(2));
         mapCanvas.heightProperty().bind(mapPane.heightProperty().subtract(2));
@@ -179,6 +183,9 @@ public class ArchiveController {
             clearKeys();
             showPrompt();
             event.consume();
+        } else if (code == KeyCode.ESCAPE) {
+            event.consume();
+            onOpenPauseMenu();
         }
     }
 
@@ -276,6 +283,13 @@ public class ArchiveController {
     private void onToggleSound() {
         GameAudio.toggle(soundButton);
         archiveRoot.requestFocus();
+    }
+
+    @FXML
+    private void onOpenPauseMenu() {
+        clearKeys();
+        workshopPaused = true;
+        ScreenNavigator.openPauseMenu(this::resumeWorkshop);
     }
 
     @FXML

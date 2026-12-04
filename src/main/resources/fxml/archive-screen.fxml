@@ -16,6 +16,7 @@
             <HBox fx:id="progressTrack" alignment="CENTER" spacing="4" />
             <Label fx:id="scoreLabel" styleClass="archive-score" />
             <Button fx:id="soundButton" onAction="#onToggleSound" styleClass="support-button" />
+            <Button fx:id="menuButton" text="เมนู" onAction="#onOpenPauseMenu" styleClass="support-button" />
         </HBox>
 
         <StackPane fx:id="mapPane" minHeight="220" VBox.vgrow="ALWAYS" styleClass="archive-viewport">
