@@ -8,6 +8,7 @@ import com.cipherquest.exploration.FieldNote;
 import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Button;
@@ -20,6 +21,7 @@ import javafx.scene.control.Separator;
 import javafx.scene.control.Slider;
 import javafx.scene.control.TitledPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
@@ -57,12 +59,14 @@ final class FieldActivityDialog {
             case FieldActivity.RecordDesk desk -> desk.task();
             case FieldActivity.Signal signal -> signal.task();
             case FieldActivity.Circuit circuit -> circuit.task();
+            case FieldActivity.DialLock lock -> lock.task();
             default -> throw new IllegalArgumentException("Activity has no dialog");
         };
         Node controls = switch (note.activity()) {
             case FieldActivity.RecordDesk desk -> deskPanel(desk, confirm, dialog, submit, feedback);
             case FieldActivity.Signal signal -> signalPanel(signal, confirm, dialog, submit, feedback);
             case FieldActivity.Circuit circuit -> circuitPanel(circuit, confirm, dialog, submit, feedback);
+            case FieldActivity.DialLock lock -> dialPanel(lock, confirm, dialog, submit, feedback);
             default -> throw new IllegalArgumentException("Activity has no dialog");
         };
         VBox content = new VBox(12, MissionSupportDialog.paragraph(task), controls, journalPane(journal));
@@ -224,6 +228,57 @@ final class FieldActivityDialog {
         });
         update.run();
         return new VBox(8, board, state);
+    }
+
+    private static VBox dialPanel(FieldActivity.DialLock lock, Button confirm, Dialog<Void> dialog,
+                                  Predicate<FieldActivity.Attempt> submit, Label feedback) {
+        int[] digits = {0, 0, 0, 0};
+        int[] attempts = {0};
+        HBox tumblers = new HBox(14);
+        tumblers.setAlignment(Pos.CENTER);
+        for (int i = 0; i < 4; i++) {
+            int slot = i;
+            Label caption = new Label("หลัก " + (slot + 1));
+            caption.getStyleClass().add("field-dial-caption");
+            Label value = new Label("0");
+            value.setId("dialValue" + slot);
+            value.getStyleClass().add("field-dial-digit");
+            Button up = action("▲", "dialUp" + slot, "field-dial-step");
+            Button down = action("▼", "dialDown" + slot, "field-dial-step");
+            up.setOnAction(event -> {
+                digits[slot] = (digits[slot] + 1) % 10;
+                value.setText(Integer.toString(digits[slot]));
+                feedback.setText("");
+            });
+            down.setOnAction(event -> {
+                digits[slot] = (digits[slot] + 9) % 10;
+                value.setText(Integer.toString(digits[slot]));
+                feedback.setText("");
+            });
+            VBox column = new VBox(6, caption, up, value, down);
+            column.setAlignment(Pos.CENTER);
+            column.getStyleClass().add("field-dial-box");
+            tumblers.getChildren().add(column);
+        }
+        Label state = MissionSupportDialog.paragraph("หมุนตัวเลขทั้ง 4 หลักตามเบาะแสในสมุดภาคสนาม แล้วกดปลดล็อก");
+        confirm.setId("confirmDial");
+        confirm.setText("ปลดล็อกรหัส");
+        confirm.setDisable(false);
+        confirm.addEventFilter(ActionEvent.ACTION, event -> {
+            event.consume();
+            List<Integer> guess = List.of(digits[0], digits[1], digits[2], digits[3]);
+            if (submit.test(new FieldActivity.Attempt.Code(guess))) {
+                dialog.close();
+            } else {
+                attempts[0]++;
+                int exact = lock.exactMatches(guess);
+                int misplaced = lock.misplacedMatches(guess);
+                feedback.setText(ThaiTypography.withWordBreaks(
+                        "รหัสยังไม่ถูกต้อง (ครั้งที่ " + attempts[0] + ") — ตรงตำแหน่ง " + exact
+                                + "/4 หลัก · เลขถูกแต่ผิดตำแหน่ง " + misplaced + " หลัก"));
+            }
+        });
+        return new VBox(10, tumblers, state);
     }
 
     private static void drawConnector(Canvas graphic, int mask, boolean powered) {

@@ -8,12 +8,15 @@ import com.cipherquest.levels.ChallengeDefinition;
 import com.cipherquest.levels.caesar.CaesarLevel;
 import com.cipherquest.levels.database.DatabaseLevel;
 import com.cipherquest.levels.linux.LinuxLevel;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -49,8 +52,8 @@ class CampaignPlaythroughTest {
                     .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
             assertEquals(passkey, decoded);
             String passkeyReward = verifyActivity(map, 1, circuitRotation).text();
+            assertTrue(passkeyReward.contains(Integer.toString(passkeyLevel.getShift())));
             if (campaign != CampaignSet.ORIGINAL) {
-                assertTrue(passkeyReward.contains(Integer.toString(passkeyLevel.getShift())));
                 assertFalse(engine.submitAnswer("QUEST").isCorrect());
             }
             assertTrue(engine.submitAnswer(passkey).isCorrect());
@@ -94,11 +97,47 @@ class CampaignPlaythroughTest {
                 assertEquals(expected.get(checkpoint - 3), level.getLastQueryResult().getRows().getFirst().getFirst());
                 assertTrue(engine.getPlayer().getClueArchive().findDiscoveredMainClue(checkpoint).isPresent());
             }
+            assertEquals(7, IntStream.rangeClosed(1, 7)
+                    .mapToObj(cp -> activityKind(map, cp))
+                    .collect(java.util.stream.Collectors.toSet()).size(),
+                    "Expected 7 distinct minigame types in campaign " + id);
             assertTrue(engine.isMainEndingUnlocked());
         } finally {
             engine.setSaveManager(previousSaveManager);
             engine.startNewGame();
         }
+    }
+
+    @Test
+    void randomCampaignDoesNotRepeatConsecutivelyAndCoversAllSets() {
+        Set<String> firstBatch = new HashSet<>();
+        CampaignSet previous = null;
+        for (int i = 0; i < 20; i++) {
+            CampaignSet picked = CampaignSet.random();
+            assertNotNull(picked);
+            if (previous != null) {
+                assertNotSame(previous, picked, "CampaignSet.random() repeated consecutively at iteration " + i);
+            }
+            if (i < 5) {
+                firstBatch.add(picked.id());
+            }
+            previous = picked;
+        }
+        assertEquals(Set.of("original", "solar", "lunar", "signal", "forge"), firstBatch);
+    }
+
+    private static String activityKind(ArchiveMap map, int checkpoint) {
+        FieldActivity activity = map.fieldNotes().stream()
+                .filter(note -> note.checkpoint() == checkpoint && !(note.activity() instanceof FieldActivity.Source))
+                .findFirst().orElseThrow().activity();
+        return switch (activity) {
+            case FieldActivity.RecordDesk ignored -> "DESK";
+            case FieldActivity.Signal ignored -> "SIGNAL";
+            case FieldActivity.Circuit ignored -> "CIRCUIT";
+            case FieldActivity.DialLock ignored -> "DIAL";
+            case FieldActivity.Workshop workshop -> workshop.layout().begin().kind().name();
+            case FieldActivity.Source ignored -> throw new AssertionError();
+        };
     }
 
     private static FieldNote verifyActivity(ArchiveMap map, int checkpoint, int circuitRotation) {
@@ -111,6 +150,7 @@ class CampaignPlaythroughTest {
         switch (reward.activity()) {
             case FieldActivity.RecordDesk desk -> assertTrue(desk.solvedBy(new FieldActivity.Attempt.Records(desk.target())));
             case FieldActivity.Signal signal -> assertTrue(signal.solvedBy(new FieldActivity.Attempt.Tune(signal.frequency(), signal.phase())));
+            case FieldActivity.DialLock lock -> assertTrue(lock.solvedBy(new FieldActivity.Attempt.Code(lock.code())));
             case FieldActivity.Circuit circuit -> {
                 List<Integer> original = List.of(0, 3, 2, 0, 1, 2, 1, 2, 0, 0, 0, 2, 0, 0, 0, 0);
                 var turns = IntStream.range(0, original.size()).map(i -> circuitRotation < 0

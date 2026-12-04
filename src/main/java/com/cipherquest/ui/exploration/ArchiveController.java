@@ -318,6 +318,7 @@ public class ArchiveController {
                 case FieldActivity.RecordDesk ignored -> "เปิดโต๊ะตรวจ · E";
                 case FieldActivity.Signal ignored -> "เปิดเครื่องรับ · E";
                 case FieldActivity.Circuit ignored -> "เปิดแผงไฟ · E";
+                case FieldActivity.DialLock ignored -> "ไขรหัสล็อก · E";
                 case FieldActivity.Workshop ignored -> "เริ่มกิจกรรม · E";
             });
             interactButton.setDisable(false);

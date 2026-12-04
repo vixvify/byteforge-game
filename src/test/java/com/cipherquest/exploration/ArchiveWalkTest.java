@@ -42,8 +42,17 @@ class ArchiveWalkTest {
 
     @Test
     void triangulationAndOrderedEvidenceRejectIncorrectSelections() {
-        assertRecordDesk(1, List.of(3), List.of(2));
         assertRecordDesk(4, List.of(3, 5, 1), List.of(5, 3, 1));
+    }
+
+    @Test
+    void dialLockEvaluatesExactAndMisplacedDigits() {
+        var lock = (FieldActivity.DialLock) activityAt(1);
+        assertEquals(List.of(7, 4, 2, 5), lock.code());
+        assertFalse(lock.solvedBy(new FieldActivity.Attempt.Code(List.of(7, 2, 4, 9))));
+        assertEquals(1, lock.exactMatches(List.of(7, 2, 4, 9)));
+        assertEquals(2, lock.misplacedMatches(List.of(7, 2, 4, 9)));
+        assertTrue(lock.solvedBy(new FieldActivity.Attempt.Code(List.of(7, 4, 2, 5))));
     }
 
     @Test
