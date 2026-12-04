@@ -94,6 +94,7 @@ class CampaignPlaythroughTest {
                 }
                 AnswerResult result = engine.submitAnswer(level.getExpectedQuery());
                 assertTrue(result.isCorrect(), result.getMessage());
+                assertTrue(level.getHints().get(2).startsWith("ระดับ 3 (เจาะจง): "));
                 assertEquals(expected.get(checkpoint - 3), level.getLastQueryResult().getRows().getFirst().getFirst());
                 assertTrue(engine.getPlayer().getClueArchive().findDiscoveredMainClue(checkpoint).isPresent());
             }
