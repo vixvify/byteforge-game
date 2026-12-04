@@ -36,6 +36,7 @@ public class VictoryScreenController {
             int evidenceCount = walk == null ? player.getDiscoveredMainClues().size() : walk.collectedEvidenceCount();
             cluesFoundLabel.setText(String.valueOf(evidenceCount));
             checkpointsLabel.setText(player.getCompletedCheckpoints().size() + " / " + engine.getTotalCheckpoints());
+            ScreenNavigator.session().completeCurrentRun(evidenceCount);
         }
 
         boolean hasEnding = engine.isMainEndingUnlocked() && engine.getCurrentLevel() != null;

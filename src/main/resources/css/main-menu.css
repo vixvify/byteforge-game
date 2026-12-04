@@ -39,6 +39,11 @@
   -fx-text-fill: #dcd4eb;
   -fx-line-spacing: 3px;
 }
+.hero-session-status {
+  -fx-font-size: 13px;
+  -fx-font-weight: bold;
+  -fx-text-fill: #bfef67;
+}
 .hero-signal-track {
   -fx-background-color: linear-gradient(to right, #9572cd, #53506c 72%, transparent);
   -fx-background-radius: 2px;

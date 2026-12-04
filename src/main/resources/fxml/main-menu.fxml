@@ -24,8 +24,11 @@
             <VBox spacing="14" maxWidth="418" styleClass="hero-actions">
                 <Label text="ประตูคลังถูกปิดตาย ตามรอยหลักฐานเพื่อเปิดระบบขึ้นมาอีกครั้ง"
                        wrapText="true" styleClass="hero-description" />
+                <Label fx:id="sessionStatusLabel" wrapText="true" visible="false" managed="false"
+                       styleClass="hero-session-status" />
                 <HBox spacing="9" alignment="CENTER_LEFT">
-                    <Button text="เข้าสู่โถง  →" onAction="#onStartGame" defaultButton="true" styleClass="hero-button" />
+                    <Button fx:id="startButton" text="เข้าสู่โถง  →" onAction="#onStartGame" defaultButton="true" styleClass="hero-button" />
+                    <Button fx:id="newGameButton" text="เริ่มใหม่" onAction="#onNewGame" visible="false" managed="false" styleClass="hero-secondary" />
                     <Button fx:id="controlsButton" text="วิธีเล่น" onAction="#onShowControls" styleClass="hero-secondary" />
                 </HBox>
                 <HBox spacing="7" alignment="CENTER_LEFT">

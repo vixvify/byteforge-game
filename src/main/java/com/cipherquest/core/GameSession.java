@@ -147,7 +147,8 @@ public final class GameSession {
     }
 
     public void completeCurrentRun(int evidenceCount) {
-        if (runRecorded || engine.getPlayer() == null) {
+        if (runRecorded || engine.getPlayer() == null
+                || (!persistenceActive && engine.getGameState() != GameState.VICTORY && !engine.isMainEndingUnlocked())) {
             return;
         }
         runRecorded = true;
