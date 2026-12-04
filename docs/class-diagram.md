@@ -30,7 +30,13 @@
 
 หลังตรวจคำตอบถูก `GameEngine` คำนวณคะแนน ปลดล็อกด่านถัดไปและเบาะแสตามภารกิจ แล้วบันทึกความคืบหน้า ฝั่ง `GameSession` เชื่อมกับ `SessionDatabase` (`storage/`) เพื่อบันทึก snapshot ระหว่างเล่นลง SQLite (`~/.cipherquest/byteforge.db`) รวมทั้งตำแหน่งเดินในโถง 2 มิติ (`ArchiveWalk`) และเมื่อเคลียร์ด่านสุดท้าย (`VICTORY`) ระบบจะบันทึกรอบที่จบลง `completed_runs` พร้อมล้าง `active_session` ให้เริ่มแคมเปญใหม่ผ่าน `CampaignSet.randomExcluding(...)` ได้ทันที
 
-## 6. รูปแบบที่ใช้ในโค้ด
+## 6. ระบบบันทึก Session Snapshot และประวัติรอบที่เล่นจบ
+
+[![ระบบบันทึก Session Snapshot และประวัติรอบที่เล่นจบ](diagrams/class-diagram-6.svg)](diagrams/class-diagram-6.svg)
+
+`GameSession` ประสานงานกับ `SessionDatabase` (`storage/`) เพื่อบันทึก snapshot ระหว่างเล่นลง `active_session` (รวมพิกัด `ArchiveWalk` และหลักฐานที่เก็บ) และเมื่อเคลียร์ด่านสุดท้าย จะบันทึกสถิติลง `completed_runs` พร้อมล้าง `active_session` เพื่อสุ่มแคมเปญใหม่ผ่าน `CampaignSet.randomExcluding(...)`
+
+## 7. รูปแบบที่ใช้ในโค้ด
 
 | รูปแบบ | คลาส | หน้าที่ |
 |---|---|---|

@@ -48,7 +48,7 @@ classDiagram
     class MissionSupportDialog {
         ~showHints(Node owner, GameSession session)$
         ~showKnowledge(Node owner, List~SqlTopic~ topics)$
-        ~showClues(Node owner, List~Clue~ clues)$
+        +showFieldNotes(Node owner, List~FieldNote~ notes)$
     }
 
     class GameSession {
@@ -129,7 +129,7 @@ classDiagram
     }
 
     class DatabaseLevel {
-        -SqlDatabaseEnvironment dbEnv
+        -SqlDatabaseEnvironment dbEnvironment
         -QueryResult lastQueryResult
         +getTask() String
         +getLastQueryResult() QueryResult
