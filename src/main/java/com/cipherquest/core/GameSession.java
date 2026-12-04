@@ -238,7 +238,10 @@ public final class GameSession {
         AnswerResult result = engine.submitAnswer(input);
         if (persistenceActive) {
             if (engine.getGameState() == GameState.VICTORY) {
-                database.clearActiveSession();
+                int evidenceCount = lastWalk != null
+                        ? lastWalk.collectedEvidenceCount()
+                        : engine.getPlayer().getDiscoveredMainClues().size();
+                completeCurrentRun(evidenceCount);
             } else {
                 saveSnapshot(lastWalk);
             }

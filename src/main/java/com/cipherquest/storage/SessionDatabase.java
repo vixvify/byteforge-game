@@ -196,7 +196,8 @@ public final class SessionDatabase {
             try (Statement stmt = conn.createStatement()) {
                 stmt.executeUpdate("DELETE FROM active_session WHERE id = 1");
             }
-        } catch (SQLException ignored) {
+        } catch (SQLException e) {
+            throw new IllegalStateException("Failed to clear active session", e);
         }
     }
 

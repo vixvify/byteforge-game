@@ -12,7 +12,10 @@ import javafx.application.Platform;
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -100,11 +103,20 @@ public class MainMenuController {
         if (summary.isPresent()) {
             var snap = summary.get();
             int total = session.campaignProgress().checkpoints().size();
+            int displayCheckpoint = snap.currentCheckpoint();
+            if (snap.completedCheckpoints().contains(displayCheckpoint)) {
+                for (int cp = 1; cp <= total; cp++) {
+                    if (!snap.completedCheckpoints().contains(cp)) {
+                        displayCheckpoint = cp;
+                        break;
+                    }
+                }
+            }
             startButton.setText("เล่นต่อ  →");
             newGameButton.setVisible(true);
             newGameButton.setManaged(true);
             sessionStatusLabel.setText("แคมเปญ " + snap.campaignId()
-                    + " · ด่าน " + snap.currentCheckpoint() + "/" + total
+                    + " · ด่าน " + displayCheckpoint + "/" + total
                     + " · " + snap.score() + " คะแนน");
             sessionStatusLabel.setVisible(true);
             sessionStatusLabel.setManaged(true);
@@ -137,6 +149,30 @@ public class MainMenuController {
     @FXML
     private void onNewGame() {
         GameAudio.play(GameAudio.Effect.CONNECT);
+        if (ScreenNavigator.session().hasActiveSession()) {
+            ButtonType confirmType = new ButtonType("เริ่มใหม่", ButtonBar.ButtonData.OK_DONE);
+            ButtonType cancelType = new ButtonType("ยกเลิก", ButtonBar.ButtonData.CANCEL_CLOSE);
+            Alert confirm = new Alert(
+                    Alert.AlertType.CONFIRMATION,
+                    "ข้อมูลการเล่นที่บันทึกไว้จะถูกล้างและเริ่มแคมเปญใหม่ทันที ต้องการดำเนินการต่อหรือไม่?",
+                    confirmType,
+                    cancelType
+            );
+            confirm.setTitle("เริ่มเกมใหม่");
+            confirm.setHeaderText("เริ่มรอบใหม่และล้างความคืบหน้าเดิม?");
+            if (newGameButton.getScene() != null) {
+                confirm.initOwner(newGameButton.getScene().getWindow());
+            }
+            var pane = confirm.getDialogPane();
+            pane.getStyleClass().add("mission-support");
+            var css = MainMenuController.class.getResource("/css/monitor-shared.css");
+            if (css != null) {
+                pane.getStylesheets().add(css.toExternalForm());
+            }
+            if (confirm.showAndWait().orElse(cancelType) != confirmType) {
+                return;
+            }
+        }
         ScreenNavigator.startNewExploration();
     }
 
