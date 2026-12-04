@@ -1,57 +1,90 @@
-# เอกสารอ้างอิงทางวิชาการและเหตุผลเชิงวิจัย (Byteforge)
+# เอกสารอ้างอิงทางวิชาการและแนวทางการทำวิจัย (Byteforge)
 
-เอกสารนี้สรุปที่มา เหตุผลเชิงการเรียนรู้ (Pedagogical Rationale) และงานวิจัยที่เกี่ยวข้องกับการพัฒนาเกม **Byteforge** (เดิมชื่อ CipherQuest) เพื่อใช้เป็นฐานอ้างอิงสำหรับรายงานโครงการและรูปเล่มวิจัย
-
----
-
-## 1. เหตุผลและแรงจูงใจในการพัฒนาเกม (Research Rationale)
-
-การเรียนการสอนด้านวิทยาการคอมพิวเตอร์และความมั่นคงปลอดภัยไซเบอร์ โดยเฉพาะใน 3 ทักษะหลัก ได้แก่ **การเข้ารหัสข้อมูล (Cryptography)**, **การใช้งานคำสั่งระบบ (Linux Command Line)** และ **การสืบค้นฐานข้อมูล (SQL)** มักพบอุปสรรคสำคัญในการเรียนรู้แบบดั้งเดิม 3 ประการ:
-
-1. **ความสนุกและแรงจูงใจภายใน (Enjoyment & Intrinsic Motivation):**
-   เนื้อหาเชิงไวยากรณ์และทฤษฎี (เช่น การเขียน SQL Query, การใช้ Pipe/Redirection บน Bash, หรือการถอดรหัส Caesar Cipher) มักดูแห้งและห่างไกลจากบริบทจริง การนำรูปแบบ **Game-Based Learning (GBL)** และ **Serious Games** เข้ามาใช้ ช่วยเปลี่ยนแบบฝึกหัดให้เป็นการผจญภัยและไขปริศนา (Puzzle & Narrative) ทำให้ผู้เรียนรู้สึกสนุก อยากค้นหาคำตอบ และมีแรงจูงใจในการเรียนรู้ด้วยตนเองอย่างต่อเนื่อง
-2. **สภาวะลื่นไหลและการป้อนกลับทันที (Flow State & Immediate Feedback):**
-   เมื่อผู้เรียนพิมพ์คำสั่งหรือส่งคำตอบ ระบบจะประมวลผลและตอบกลับทันทีว่าถูกต้องหรือไม่ พร้อมระบบคำใบ้แบบเป็นขั้น (Progressive Hints) และคะแนนที่สะท้อนความพยายาม ช่วยให้ผู้เรียนปรับแก้ความเข้าใจได้ทันทีโดยไม่เกิดความท้อถอย
-3. **พื้นที่ทดลองที่ปลอดภัยและลดภาระการติดตั้ง (Safe Sandbox & Low Cognitive Load):**
-   การฝึกใช้งาน Linux หรือ Database ในสภาพแวดล้อมจริงมีความเสี่ยงต่อการทำข้อมูลเสียหายและต้องตั้งค่าเครื่อง/Virtual Machine ที่ซับซ้อน Byteforge แก้ปัญหานี้ด้วยการจำลองสภาพแวดล้อม **Virtual Terminal (`just-bash`)** และ **In-Memory SQLite Sandbox** ทำให้ผู้เรียนทดลองผิดลองถูกได้อย่างปลอดภัย
+เอกสารนี้รวบรวมเหตุผลเชิงวิชาการ งานวิจัยที่เกี่ยวข้อง และกรอบการเชื่อมโยงเข้ากับระบบฐานข้อมูล Snapshot ของเกม **Byteforge** จัดทำไว้หลายรูปแบบ (ความเรียงสำหรับรูปเล่ม, ตารางเปรียบเทียบ, โครงสไลด์/สรุปย่อ, และบรรณานุกรม APA 7th Edition พร้อมลิงก์จริง) เพื่อนำไปใช้อ้างอิงและต่อยอดในการจัดทำรูปเล่มรายงานได้ทันที
 
 ---
 
-## 2. การเชื่อมโยงหลักการวิจัยสู่ระบบของเกมและฐานข้อมูล Snapshot
+## ส่วนที่ 1: ร่างความเรียงสำหรับรูปเล่ม (Academic Prose — บทที่ 1 และบทที่ 2)
 
-เพื่อให้เกมตอบโจทย์ทั้งด้านความสนุกและการเก็บข้อมูลสนับสนุนงานวิจัย โครงสร้างของ Byteforge จึงเชื่อมโยงกลไกเกมเข้ากับระบบบันทึกข้อมูลดังนี้:
+### 1.1 ที่มาและความสำคัญของปัญหา (Rationale: Why Game-Based Learning?)
 
-| องค์ประกอบในเกม Byteforge | แนวคิดเชิงทฤษฎี / วิจัยที่รองรับ | บทบาทต่อการเรียนรู้ |
-| :--- | :--- | :--- |
-| **โถงสำรวจ 2D (`ArchiveWalk` & `RoomWorkshop`)** | Narrative & Spatial Exploration | สร้างบริบทเรื่องราว เชื่อมโยงหลักฐานภาคสนามเข้ากับภารกิจหลัก ลดความจำเจของการทำโจทย์เรียงข้อ |
-| **ด่าน Passkey (Caesar Cipher)** | Puzzle-based Cryptography Learning | เปลี่ยนคณิตศาสตร์และหลักการเข้ารหัสให้เป็นปริศนาถอดรหัสที่จับต้องได้ |
-| **ด่าน Terminal (`VirtualTerminal` + `just-bash`)** | Wargame / Terminal Sandbox | ลดความกลัว Command Line เปิดโอกาสให้ลองคำสั่ง `ls`, `cat`, `grep`, pipe ได้อย่างปลอดภัย |
-| **ด่าน SQL Workbench (`SqlDatabaseEnvironment`)** | Experiential SQL Learning | ให้ผู้เรียนสืบค้นข้อมูลจากตารางจริงเพื่อคลี่คลายเบาะแสและเห็นผลลัพธ์แบบตารางทันที |
-| **ระบบ SQLite Session Snapshot (`byteforge.db`)** | Continuity & Learning Analytics | จำสถานะทั้งหมดระหว่างเล่น (`active_session`) ให้ออกเกมแล้วกลับมาต่อจุดเดิมได้ ไม่ขาดช่วงอารมณ์ (Flow) และเก็บบันทึกรอบที่เคลียร์แล้ว (`completed_runs`) สำหรับสรุปผลผู้เรียนและแคมเปญที่ผ่าน |
+การเรียนรู้ทักษะพื้นฐานด้านวิทยาการคอมพิวเตอร์และความมั่นคงปลอดภัยสารสนเทศ ได้แก่ **การเข้ารหัสข้อมูล (Cryptography)**, **การใช้คำสั่งระบบปฏิบัติการลินุกซ์ (Linux Command Line)** และ **การสืบค้นฐานข้อมูล (SQL)** มักเป็นอุปสรรคสำหรับผู้เรียนเริ่มต้นเมื่อสอนด้วยวิธีบรรยายหรือแบบฝึกหัดเชิงไวยากรณ์แบบดั้งเดิม เนื่องจากผู้เรียนต้องรับภาระทางปัญญา (Cognitive Load) สูงจากการจดจำคำสั่งและรูปแบบไวยากรณ์ที่เป็นนามธรรม รวมถึงมีความกังวลต่อความผิดพลาดเมื่อต้องทดลองใช้งานบนระบบจริงหรือฐานข้อมูลจริง
 
-### โครงสร้างข้อมูลเพื่อสนับสนุนงานวิจัยใน `byteforge.db`
+ทฤษฎีแรงจูงใจในตนเองของ Ryan และ Deci (2000) ชี้ให้เห็นว่า **แรงจูงใจภายใน (Intrinsic Motivation)** เกิดขึ้นเมื่อผู้เรียนทำกิจกรรมด้วยความสนใจ ความเพลิดเพลิน (Enjoyment) และความท้าทายที่เหมาะสม ซึ่งส่งผลต่อความต่อเนื่องและความลึกซึ้งของการเรียนรู้มากกว่าแรงจูงใจจากภายนอกเพียงอย่างเดียว สอดคล้องกับการศึกษาเชิงประจักษ์ของ Hamari และคณะ (2016) ที่พบว่าความท้าทายและการเข้าสู่ **สภาวะลื่นไหล (Flow State)** รวมถึงการมีส่วนร่วมในเกมเพื่อการเรียนรู้ (Game-Based Learning) มีความสัมพันธ์เชิงบวกโดยตรงกับการรับรู้ผลการเรียนรู้ของผู้เรียน นอกจากนี้ งานทบทวนวรรณกรรมอย่างเป็นระบบของ Ng และ Hasan (2024) ยังระบุว่าเกมจริงจัง (Serious Games) ที่ออกแบบให้ **กลไกการเล่นผสานกับทักษะเชิงเทคนิคโดยตรง** (แทนการนำคะแนนหรือป้ายรางวัลมาแปะเสริมภายนอก) สามารถพัฒนาความเข้าใจเชิงปฏิบัติได้ดีกว่า
 
-- **`active_session` (Single-Row Snapshot):** เก็บสถานะปัจจุบันของผู้เล่นครบทุกมิติ ทั้งแคมเปญ (`campaign_id`), ด่านปัจจุบัน (`current_checkpoint`), ด่านที่ผ่าน/ปลดล็อก, คะแนน, จำนวนคำใบ้ที่ใช้, สถานะของด่านที่ทำค้าง (`level_attempts`, `level_hint_level`), รวมถึงตำแหน่งบนแผนที่ 2D (`walk_x`, `walk_y`, `walk_facing`) และเอกสารหลักฐานที่เก็บแล้ว (`collected_notes`)
-- **`completed_runs` (Post-Completion History):** เมื่อผู้เล่นเคลียร์ด่านสุดท้าย ระบบจะล้าง `active_session` เพื่อให้เริ่มรอบใหม่ได้อย่างสะอาด (โดยสุ่มแคมเปญที่ยังไม่เคยเคลียร์ก่อน) พร้อมบันทึกรอบที่จบลงตาราง `completed_runs` (`campaign_id`, `score`, `hints_used`, `evidence_count`, `completed_at`) เพื่อใช้วิเคราะห์พัฒนาการและเปรียบเทียบผลในงานวิจัย
+ด้วยเหตุนี้ โครงการ **Byteforge** จึงถูกออกแบบให้เป็นเกมผจญภัยไขปริศนา (Puzzle & Exploration Serious Game) ที่ผสานการเดินสำรวจโถง 2 มิติเข้ากับภารกิจปฏิบัติการจริงในสภาพแวดล้อมจำลองที่ปลอดภัย (**Safe Sandbox**) ได้แก่ การถอดรหัส Caesar Cipher, Virtual Terminal (`just-bash`) และฐานข้อมูล SQLite แบบจำลองในหน่วยความจำ เพื่อให้ผู้เรียนได้ลงมือลองผิดลองถูกอย่างสนุกสนาน รับผลป้อนกลับทันที (Immediate Feedback) และเกิดความอยากเรียนรู้ด้วยตนเอง
+
+### 1.2 การประยุกต์ใช้งานวิจัยที่เกี่ยวข้องกับโครงสร้างของ Byteforge
+
+1. **ด้านการเรียนรู้ SQL ผ่านบริบทเนื้อเรื่อง:**
+   ได้แรงบันดาลใจจากเกม **SQL Island** (Schildgen, 2014) ซึ่งใช้เกมผจญภัยแบบโต้ตอบเพื่อเปลี่ยนคำสั่ง `SELECT`, `JOIN` และการกรองข้อมูลให้เป็นเครื่องมือคลี่คลายสถานการณ์ ใน Byteforge ผู้เล่นต้องเดินเก็บหลักฐานภาคสนามก่อนนำเงื่อนไขมาเขียนคำสั่ง SQL ค้นหาคำตอบในด่าน 3–7
+2. **ด้านการฝึกใช้ Linux Command Line แบบเป็นลำดับขั้น:**
+   นำแนวคิดแบบ Wargame ของ **OverTheWire (Bandit)** มาประยุกต์ให้ผู้เล่นใช้คำสั่ง `ls`, `cat`, `find`, `grep` และ pipe ภายใน Virtual Terminal ของ `just-bash` เพื่อค้นหาไฟล์เป้าหมายและปลดล็อกด่าน
+3. **ด้านการออกแบบ Serious Game เชิงปฏิบัติการและความต่อเนื่องของผู้เรียน:**
+   อ้างอิงแนวทางของ **CyberCIEGE** (Irvine et al., 2005) ในการจำลองภารกิจที่มีเป้าหมายและผลลัพธ์ชัดเจน พร้อมเสริมระบบ **Session Snapshot** และ **ประวัติการเคลียร์แคมเปญ** เพื่อรักษาสภาวะลื่นไหล (Flow State) เมื่อผู้เล่นต้องหยุดพักกลางคันและกลับมาเล่นต่อ
 
 ---
 
-## 3. งานวิจัยและระบบต้นแบบที่เกี่ยวข้อง (Related Works & Verified References)
+## ส่วนที่ 2: ตารางเปรียบเทียบระบบต้นแบบและงานวิจัยที่เกี่ยวข้อง (Comparison Matrix)
 
-1. **Schildgen, J. (2014).** *SQL Island: An Adventure Game to Learn the Database Language SQL.* Proceedings of the 8th European Conference on Games Based Learning (ECGBL 2014).
-   - **สาระสำคัญ:** งานวิจัยต้นแบบของการสอนภาษา SQL ผ่านเกมผจญภัยเชิงเนื้อเรื่อง ที่ให้ผู้เล่นใช้คำสั่ง SQL จริงในการโต้ตอบและเอาตัวรอดในเกม พบว่าช่วยเพิ่มความสนุกและการมีส่วนร่วมของผู้เรียนได้ดีกว่าแบบฝึกหัดทั่วไป
-   - **ลิงก์บทความ (ResearchGate):** https://www.researchgate.net/publication/281650391_SQL_Island_An_Adventure_Game_to_Learn_the_Database_Language_SQL
-   - **เว็บไซต์ตัวเกม (SQL Island):** https://sql-island.de/
-   - **ซอร์สโค้ดต้นแบบ (GitHub):** https://github.com/jschildgen/sql-island
+| เกม / งานวิจัย | รูปแบบเกมเพลย์ | ทักษะหลักที่สอน | สภาพแวดล้อมจำลอง | การบันทึกความคืบหน้า / จุดเด่นของ Byteforge |
+| :--- | :--- | :--- | :--- | :--- |
+| **SQL Island** (Schildgen, 2014) | Text Adventure | SQL Queries | Web SQL Sandbox | สอนเฉพาะ SQL; Byteforge ขยายให้ครอบคลุม Crypto + Linux + SQL ในเรื่องเดียวกัน |
+| **OverTheWire: Bandit** | Terminal Wargame | Linux CLI / Bash | Remote SSH Server | ต้องเชื่อมต่อ SSH จริง; Byteforge รันแบบออฟไลน์ใน Virtual Terminal (`just-bash`) ปลอดภัยและไม่ต้องตั้งค่าเซิร์ฟเวอร์ |
+| **CyberCIEGE** (Irvine et al., 2005) | Simulation / Resource Management | Information Assurance | Desktop Simulation | เน้นการตัดสินใจเชิงนโยบายความปลอดภัย; Byteforge เน้นลงมือพิมพ์คำสั่งจริงร่วมกับปริศนา 2D |
+| **Byteforge** (โครงการนี้) | 2D Exploration + Puzzle Terminals | Cryptography, Linux CLI, SQL | JavaFX + `just-bash` + SQLite | มี 5 แคมเปญ (7 ด่าน/แคมเปญ), มีระบบ **SQLite Session Snapshot** จำทุกสถานะเมื่อออกเกม และเก็บ **`completed_runs`** หลังจบเกม |
 
-2. **Irvine, C. E., Thompson, M. F., & Allen, K. (2005).** *CyberCIEGE: Gaming for Information Assurance.* IEEE Security & Privacy, 3(3), 61–64.
-   - **สาระสำคัญ:** บทความวิชาการจาก IEEE ที่นำเสนอแนวทางการออกแบบ Serious Game เพื่อสอนแนวคิดด้านความมั่นคงปลอดภัยสารสนเทศ โดยผสานการตัดสินใจเชิงเทคนิคเข้ากับสถานการณ์จำลองที่ให้ผลลัพธ์ชัดเจน
+---
+
+## ส่วนที่ 3: การออกแบบระบบ Session Snapshot DB (`byteforge.db`) เพื่อสนับสนุนงานวิจัย
+
+เพื่อให้สอดคล้องกับเป้าหมายด้าน **ความต่อเนื่องในการเรียนรู้ (Flow Continuity)** และ **การเก็บข้อมูลเชิงพฤติกรรมหลังเล่นจบ (Post-Completion Analytics)** ระบบบันทึกผลถูกแยกออกจากระบบโจทย์ SQL ในด่าน โดยจัดเก็บลงฐานข้อมูล SQLite ถาวรที่ `~/.cipherquest/byteforge.db` ประกอบด้วย 2 ตารางหลัก:
+
+1. **ตาราง `active_session` (Single-Row Snapshot — `id = 1`):**
+   - **วัตถุประสงค์:** แก้ปัญหาการขาดตอนเมื่อผู้เล่นปิดเกมกลางคัน โดยบันทึกสถานะทั้งหมด ณ ขณะนั้นโดยอัตโนมัติ (เมื่อเริ่มเกม, เก็บหลักฐาน, ทำกิจกรรมห้อง, ตอบคำถาม, เปิดคำใบ้, เปลี่ยนหน้าจอ, และปิดโปรแกรม)
+   - **ข้อมูลที่จัดเก็บ:** `campaign_id`, `score`, `hints_used`, `current_checkpoint`, `completed_checkpoints`, `unlocked_checkpoints`, `discovered_clues`, `level_attempts`, `level_hint_level`, `level_hint_used`, พิกัด 2D (`walk_x`, `walk_y`, `walk_facing`, `walk_distance`), และ `collected_notes`
+   - **พฤติกรรม UI:** เมื่อเปิดเกมใหม่ หน้า Main Menu จะแสดงสถานะล่าสุด (เช่น `แคมเปญ signal · ด่าน 2/7 · 200 คะแนน`) พร้อมปุ่ม **`เล่นต่อ →`** และ **`เริ่มใหม่`** (มีหน้าต่างยืนยันก่อนล้างเซฟเดิม)
+
+2. **ตาราง `completed_runs` (Post-Completion History):**
+   - **วัตถุประสงค์:** เมื่อผู้เล่นผ่านด่านที่ 7 สำเร็จ ระบบจะบันทึกสรุปผลรอบนั้นลง `completed_runs` ทันทีแบบ idempotent และ **ล้าง `active_session` ทิ้ง** เพื่อไม่ให้ค้างเซฟเก่าและพร้อมเริ่มรอบใหม่ได้สะอาด
+   - **ข้อมูลที่จัดเก็บ:** `campaign_id`, `username`, `score`, `hints_used`, `evidence_count`, `completed_at`
+   - **ประโยชน์ต่อเกมและงานวิจัย:**
+     - เกมสามารถนับจำนวนแคมเปญที่ผู้เล่นเคลียร์แล้ว (แสดงผล `เคลียร์แล้ว X / 5 แคมเปญ` บนหน้าหลัก) และสุ่มแคมเปญที่ยังไม่เคยเคลียร์ให้เล่นในรอบถัดไป (`CampaignSet.randomExcluding`)
+     - ในแง่งานวิจัย สามารถดึงข้อมูลจาก `completed_runs` ไปใช้วิเคราะห์คะแนนเฉลี่ย อัตราการใช้คำใบ้ จำนวนหลักฐานที่เก็บได้ และเปรียบเทียบพัฒนาการของผู้เรียนระหว่างรอบที่ 1 กับรอบถัดไป
+
+---
+
+## ส่วนที่ 4: โครงสรุปแบบ Bullet / Slide Outline (สำหรับเตรียมพรีเซนต์และวางโครงรูปเล่ม)
+
+- **Problem (ปัญหาที่พบ):** การเรียน Cryptography, Linux CLI และ SQL แบบเดิมมี Cognitive Load สูง น่าเบื่อ และเสี่ยงต่อความผิดพลาดเมื่อทดลองบนระบบจริง
+- **Core Idea (แนวคิดหลัก):** ใช้ **Enjoyment & Flow State** (Ryan & Deci, 2000; Hamari et al., 2016) เปลี่ยนแบบฝึกหัดเป็นเกมผจญภัย 2D + ภารกิจ Terminal/SQL ใน Safe Sandbox
+- **Pedagogical Design (การออกแบบการเรียนรู้):**
+  - ผสานกลไกเกมเข้ากับทักษะจริง (Ng & Hasan, 2024) — เดินเก็บหลักฐาน 2D -> ถอดรหัส / ค้นไฟล์บน Linux / Query SQL
+  - มี Immediate Feedback + Progressive Hints ช่วยลดความท้อและคงระดับความท้าทาย
+- **Technical Contribution (ระบบฐานข้อมูล Session Snapshot):**
+  - `active_session` (1 แถว): ออกเกมกลางคันแล้วกลับมาต่อจุดเดิมได้ครบทุกสถานะ (พิกัด, เอกสาร, ด่าน, คะแนน, คำใบ้)
+  - `completed_runs`: เคลียร์เกมแล้วล้าง session ปัจจุบันทิ้ง พร้อมเก็บสถิติรอบที่จบเพื่อสุ่มแคมเปญใหม่และใช้วิเคราะห์ผลในงานวิจัย
+
+---
+
+## ส่วนที่ 5: บรรณานุกรมและลิงก์อ้างอิงทั้งหมด (APA 7th Edition — Verified Links)
+
+1. Hamari, J., Shernoff, D. J., Rowe, E., Coller, B., Asbell-Clarke, J., & Edwards, T. (2016). Challenging games help students learn: An empirical study on engagement, flow and immersion in game-based learning. *Computers in Human Behavior*, 54, 170–179.
+   - **DOI:** https://doi.org/10.1016/j.chb.2015.07.045
+
+2. Irvine, C. E., Thompson, M. F., & Allen, K. (2005). CyberCIEGE: Gaming for information assurance. *IEEE Security & Privacy*, 3(3), 61–64.
    - **DOI:** https://doi.org/10.1109/MSP.2005.64
 
-3. **Ng, C. Y., & Hasan, M. K. B. (2024).** *Cybersecurity serious games development: A systematic review.* Computers & Security.
-   - **สาระสำคัญ:** งานทบทวนวรรณกรรมอย่างเป็นระบบ (Systematic Literature Review) ที่รวบรวมและวิเคราะห์แนวทางการพัฒนา Serious Games ด้าน Cybersecurity โดยชี้ให้เห็นว่าเกมที่ผสานกลไกการเล่นเข้ากับทักษะเชิงเทคนิคโดยตรง (แทนการแปะแค่คะแนนหรือป้ายรางวัล) ให้ผลลัพธ์ทางการเรียนรู้และความเพลิดเพลินสูงกว่า
+3. Ng, C. Y., & Hasan, M. K. B. (2024). Cybersecurity serious games development: A systematic review. *Computers & Security*.
    - **DOI:** https://doi.org/10.1016/j.cose.2024.104307
 
-4. **OverTheWire Community.** *Bandit Wargame — Linux Command-Line Training.*
-   - **สาระสำคัญ:** แพลตฟอร์มฝึกทักษะ Linux Command Line แบบเป็นด่านต่อเนื่อง (Wargame) ที่ได้รับความนิยมในการศึกษาด้านระบบและความมั่นคงปลอดภัย เป็นแนวทางสำคัญในการออกแบบปริศนา Terminal ที่เน้นการลงมือพิมพ์คำสั่งจริงทีละขั้น
-   - **เว็บไซต์ทางการ:** https://overthewire.org/wargames/bandit/
+4. OverTheWire Community. (n.d.). *Bandit Wargame*. OverTheWire.
+   - **URL:** https://overthewire.org/wargames/bandit/
+
+5. Ryan, R. M., & Deci, E. L. (2000). Intrinsic and extrinsic motivations: Classic definitions and new directions. *Contemporary Educational Psychology*, 25(1), 54–67.
+   - **DOI:** https://doi.org/10.1006/ceps.1999.1020
+
+6. Schildgen, J. (2014). SQL Island: An adventure game to learn the database language SQL. In *Proceedings of the 8th European Conference on Games Based Learning (ECGBL 2014)*.
+   - **Full-Text (ResearchGate):** https://www.researchgate.net/publication/281650391_SQL_Island_An_Adventure_Game_to_Learn_the_Database_Language_SQL
+   - **Game Website:** https://sql-island.de/
+   - **Source Code (GitHub):** https://github.com/jschildgen/sql-island
