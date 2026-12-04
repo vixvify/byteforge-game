@@ -1,6 +1,7 @@
 package com.cipherquest.ui;
 
 import com.cipherquest.ui.shared.GameAudio;
+import com.cipherquest.ui.shared.MissionSupportDialog;
 import com.cipherquest.ui.shared.ScreenMotion;
 
 import com.cipherquest.core.GameEngine;
@@ -9,24 +10,35 @@ import com.cipherquest.core.GameSession;
 import com.cipherquest.exploration.ArchiveMap;
 import com.cipherquest.exploration.ArchiveWalk;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import javafx.stage.Window;
+import javafx.stage.WindowEvent;
 import javafx.util.Duration;
 
 import java.io.IOException;
+import java.util.Objects;
+import java.util.function.Function;
 
 public class ScreenNavigator {
 
-    private static final GameSession SESSION = new GameSession(GameEngine.getInstance());
+    private static GameSession session = new GameSession(GameEngine.getInstance());
     private static Stage primaryStage;
     private static ArchiveWalk archiveWalk;
     private static int archiveArrival;
+    private static boolean victoryScreenActive;
+    private static boolean pauseMenuOpen;
 
     public static GameSession session() {
-        return SESSION;
+        return session;
+    }
+
+    static void setSession(GameSession customSession) {
+        session = Objects.requireNonNull(customSession, "session cannot be null");
     }
 
     public static void setPrimaryStage(Stage stage) {
@@ -45,29 +57,87 @@ public class ScreenNavigator {
         return primaryStage;
     }
 
+    public static boolean isInGameplay() {
+        return archiveWalk != null && !victoryScreenActive;
+    }
+
+    public static void openPauseMenu(Runnable onResume) {
+        openPauseMenu(onResume, MissionSupportDialog::showPauseMenu, Platform::exit);
+    }
+
+    static void openPauseMenu(
+            Runnable onResume,
+            Function<Window, MissionSupportDialog.ExitAction> prompt,
+            Runnable exitAction
+    ) {
+        if (pauseMenuOpen || !isInGameplay()) {
+            return;
+        }
+        pauseMenuOpen = true;
+        MissionSupportDialog.ExitAction choice;
+        try {
+            choice = prompt.apply(primaryStage);
+        } finally {
+            pauseMenuOpen = false;
+        }
+        switch (choice == null ? MissionSupportDialog.ExitAction.RESUME : choice) {
+            case MAIN_MENU -> {
+                saveCurrentSnapshot();
+                navigateToMainMenu();
+            }
+            case EXIT_GAME -> {
+                saveCurrentSnapshot();
+                exitAction.run();
+            }
+            case RESUME -> {
+                if (onResume != null) {
+                    onResume.run();
+                }
+            }
+        }
+    }
+
+    public static void handleWindowCloseRequest(WindowEvent event) {
+        handleWindowCloseRequest(event, MissionSupportDialog::showPauseMenu, Platform::exit);
+    }
+
+    static void handleWindowCloseRequest(
+            WindowEvent event,
+            Function<Window, MissionSupportDialog.ExitAction> prompt,
+            Runnable exitAction
+    ) {
+        if (!isInGameplay()) {
+            return;
+        }
+        event.consume();
+        openPauseMenu(null, prompt, exitAction);
+    }
+
     public static void navigateToMainMenu() {
         if (archiveWalk != null) {
             saveCurrentSnapshot();
         }
         archiveWalk = null;
         archiveArrival = 0;
+        victoryScreenActive = false;
         loadScene("/fxml/main-menu.fxml", "/css/main-menu.css", "Byteforge - Main Menu");
     }
 
     public static void startExploration() {
-        archiveWalk = SESSION.start();
+        archiveWalk = session.start();
         archiveArrival = 0;
+        victoryScreenActive = false;
         showArchive();
     }
 
     public static boolean resumeExploration() {
-        var resumed = SESSION.resume();
+        var resumed = session.resume();
         if (resumed.isEmpty()) {
             return false;
         }
         var snapshot = resumed.get();
-        var progress = SESSION.campaignProgress();
-        ArchiveWalk walk = new ArchiveWalk(ArchiveMap.load(SESSION.campaign()));
+        var progress = session.campaignProgress();
+        ArchiveWalk walk = new ArchiveWalk(ArchiveMap.load(session.campaign()));
         walk.restore(
                 snapshot.walkX(),
                 snapshot.walkY(),
@@ -78,13 +148,14 @@ public class ScreenNavigator {
         );
         archiveWalk = walk;
         archiveArrival = 0;
+        victoryScreenActive = false;
         showArchive();
         return true;
     }
 
     public static void saveCurrentSnapshot() {
         if (archiveWalk != null) {
-            SESSION.saveSnapshot(archiveWalk);
+            session.saveSnapshot(archiveWalk);
         }
     }
 
@@ -103,6 +174,7 @@ public class ScreenNavigator {
             navigateToMainMenu();
             return;
         }
+        victoryScreenActive = false;
         saveCurrentSnapshot();
         showArchive();
     }
@@ -113,8 +185,9 @@ public class ScreenNavigator {
     }
 
     public static void navigateToCurrentLevel() {
+        victoryScreenActive = false;
         saveCurrentSnapshot();
-        SESSION.currentMission().ifPresentOrElse(ScreenNavigator::showMission, ScreenNavigator::navigateToMainMenu);
+        session.currentMission().ifPresentOrElse(ScreenNavigator::showMission, ScreenNavigator::navigateToMainMenu);
     }
 
     private static void showMission(GameSession.Mission mission) {
@@ -143,6 +216,7 @@ public class ScreenNavigator {
     }
 
     public static void navigateToVictoryScreen() {
+        victoryScreenActive = true;
         loadScene(
                 "/fxml/victory-screen.fxml",
                 new String[]{"/css/monitor-shared.css", "/css/victory-screen.css"},
@@ -160,8 +234,8 @@ public class ScreenNavigator {
                 navigateToVictoryScreen();
                 return;
             }
-            int clearedCheckpoint = SESSION.currentMission().map(GameSession.Mission::checkpoint).orElse(0);
-            if (!SESSION.advance()) {
+            int clearedCheckpoint = session.currentMission().map(GameSession.Mission::checkpoint).orElse(0);
+            if (!session.advance()) {
                 return;
             }
             if (archiveWalk == null) {

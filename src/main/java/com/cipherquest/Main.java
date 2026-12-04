@@ -15,6 +15,7 @@ public class Main extends Application {
         stage.setMinWidth(700);
         stage.setMinHeight(560);
         ScreenNavigator.setPrimaryStage(stage);
+        stage.setOnCloseRequest(ScreenNavigator::handleWindowCloseRequest);
         ScreenNavigator.navigateToMainMenu();
         stage.show();
         ScreenNavigator.startAudio();

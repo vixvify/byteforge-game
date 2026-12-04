@@ -13,12 +13,56 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.Window;
 
 import java.util.List;
 import java.util.function.Function;
 
 public final class MissionSupportDialog {
+    public enum ExitAction {
+        RESUME,
+        MAIN_MENU,
+        EXIT_GAME
+    }
+
     private MissionSupportDialog() {}
+
+    public static ExitAction showPauseMenu(Window owner) {
+        Dialog<ExitAction> dialog = new Dialog<>();
+        if (owner != null) {
+            dialog.initOwner(owner);
+        }
+        dialog.setTitle("หยุดเกมชั่วคราว");
+        var pane = dialog.getDialogPane();
+        pane.getStyleClass().add("mission-support");
+        var css = MissionSupportDialog.class.getResource("/css/monitor-shared.css");
+        if (css != null) {
+            pane.getStylesheets().add(css.toExternalForm());
+        }
+        pane.setPrefWidth(450);
+
+        VBox header = new VBox(6,
+                label("หยุดเกมชั่วคราว", "support-title"),
+                paragraph("ความคืบหน้าและตำแหน่งของคุณถูกบันทึกอัตโนมัติแล้ว"));
+        pane.setHeader(header);
+        pane.setContent(new VBox(8, paragraph("เลือกกลับไปเล่นต่อ กลับหน้าหลัก หรือออกจากเกม")));
+
+        ButtonType resumeButton = new ButtonType("เล่นต่อ", ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType mainMenuButton = new ButtonType("กลับหน้าหลัก", ButtonBar.ButtonData.OTHER);
+        ButtonType exitButton = new ButtonType("ออกจากเกม", ButtonBar.ButtonData.OK_DONE);
+        pane.getButtonTypes().addAll(resumeButton, mainMenuButton, exitButton);
+
+        dialog.setResultConverter(button -> {
+            if (button == mainMenuButton) {
+                return ExitAction.MAIN_MENU;
+            }
+            if (button == exitButton) {
+                return ExitAction.EXIT_GAME;
+            }
+            return ExitAction.RESUME;
+        });
+        return dialog.showAndWait().orElse(ExitAction.RESUME);
+    }
 
     public static void showControls(Node owner) {
         Dialog<Void> dialog = createDialog(owner, "วิธีเล่น", "สำรวจโถงเพื่อเก็บข้อมูลสำคัญก่อนเปิดภารกิจหลัก");
