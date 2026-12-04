@@ -3,6 +3,7 @@ package com.cipherquest.exploration;
 import java.util.HashSet;
 import java.util.List;
 import java.util.ArrayDeque;
+import java.util.Objects;
 import java.util.Set;
 
 public sealed interface FieldActivity {
@@ -108,9 +109,64 @@ public sealed interface FieldActivity {
         }
     }
 
+    /** Four-digit tumbler lock that evaluates exact and misplaced digit matches. */
+    record DialLock(String task, List<Integer> code) implements FieldActivity {
+        public DialLock {
+            if (task == null || task.isBlank()) {
+                throw new IllegalArgumentException("Invalid dial lock task");
+            }
+            code = List.copyOf(code);
+            if (code.size() != 4 || code.stream().anyMatch(digit -> digit < 0 || digit > 9)) {
+                throw new IllegalArgumentException("Invalid dial lock code");
+            }
+        }
+
+        public int exactMatches(List<Integer> guess) {
+            Objects.requireNonNull(guess, "guess");
+            int exact = 0;
+            for (int i = 0; i < Math.min(code.size(), guess.size()); i++) {
+                if (code.get(i).equals(guess.get(i))) {
+                    exact++;
+                }
+            }
+            return exact;
+        }
+
+        public int misplacedMatches(List<Integer> guess) {
+            Objects.requireNonNull(guess, "guess");
+            int[] codeCounts = new int[10];
+            int[] guessCounts = new int[10];
+            for (int i = 0; i < code.size(); i++) {
+                int targetDigit = code.get(i);
+                int guessedDigit = i < guess.size() ? guess.get(i) : -1;
+                if (targetDigit != guessedDigit) {
+                    codeCounts[targetDigit]++;
+                    if (guessedDigit >= 0 && guessedDigit <= 9) {
+                        guessCounts[guessedDigit]++;
+                    }
+                }
+            }
+            int misplaced = 0;
+            for (int digit = 0; digit < 10; digit++) {
+                misplaced += Math.min(codeCounts[digit], guessCounts[digit]);
+            }
+            return misplaced;
+        }
+
+        @Override
+        public boolean solvedBy(Attempt attempt) {
+            return attempt instanceof Attempt.Code attemptCode && code.equals(attemptCode.digits());
+        }
+    }
+
     sealed interface Attempt {
         record Read() implements Attempt {}
         record Tune(int frequency, int phase) implements Attempt {}
+        record Code(List<Integer> digits) implements Attempt {
+            public Code {
+                digits = List.copyOf(digits);
+            }
+        }
         record Wire(List<Integer> turns) implements Attempt {
             public Wire {
                 turns = List.copyOf(turns);

@@ -140,7 +140,18 @@ public class ArchiveController {
             showPrompt();
         }
         if (!workshopPaused) {
-            walk.updateWorkshop(step).ifPresent(this::showWorkshopReward);
+            int beforeCompleted = walk.workshop().map(RoomWorkshop::completed).orElse(-1);
+            var beforeFlash = walk.workshop().flatMap(RoomWorkshop::flashingTile);
+            var reward = walk.updateWorkshop(step);
+            if (reward.isPresent()) {
+                showWorkshopReward(reward.orElseThrow());
+            } else if (beforeCompleted >= 0) {
+                var afterFlash = walk.workshop().flatMap(RoomWorkshop::flashingTile);
+                if (walk.workshop().map(RoomWorkshop::completed).orElse(-1) > beforeCompleted
+                        || (afterFlash.isPresent() && !afterFlash.equals(beforeFlash))) {
+                    GameAudio.play(GameAudio.Effect.CONNECT);
+                }
+            }
         }
         renderer.draw(walk, progress, activeCheckpoint, nearby, nearbyNote, reveal, now / 1_000_000_000.0,
                 Platform.getPreferences().isReducedMotion());
@@ -321,6 +332,7 @@ public class ArchiveController {
                 case FieldActivity.RecordDesk ignored -> "เปิดโต๊ะตรวจ · E";
                 case FieldActivity.Signal ignored -> "เปิดเครื่องรับ · E";
                 case FieldActivity.Circuit ignored -> "เปิดแผงไฟ · E";
+                case FieldActivity.DialLock ignored -> "ไขรหัสล็อก · E";
                 case FieldActivity.Workshop ignored -> "เริ่มกิจกรรม · E";
             });
             interactButton.setDisable(false);
@@ -370,16 +382,21 @@ public class ArchiveController {
             case POWER -> "ระบบจ่ายไฟ";
             case CARGO -> "ลานจัดวางลัง";
             case VAULT -> "จุดตรวจห้องนิรภัย";
+            case MEMORY -> "พื้นกระพริบจำทาง";
         };
         promptTitle.setText(title + "  " + workshop.completed() + "/" + workshop.total());
         String guidance = switch (workshop.signal()) {
             case WRONG_ORDER -> "ผิดลำดับ! ดูลำดับที่ถูกต้องได้ในปุ่ม สมุด ด้านบน";
             case SCANNER_RESET -> "โดนลำแสงสแกน! ลำดับถูกรีเซ็ต ให้หลบด้านข้างก่อนข้าม";
             case BLOCKED -> "ลังติดสิ่งกีดขวาง ลองอ้อมไปเข็นอีกด้าน (กด R เริ่มใหม่ได้)";
+            case MEMORY_PREVIEW -> "ดูและจำลำดับแผ่นพื้นที่กำลังกระพริบไฟ...";
+            case MEMORY_STEP -> "ถูกต้อง! เดินเหยียบแผ่นถัดไปตามลำดับที่จำไว้";
+            case MEMORY_MISTAKE -> "เหยียบผิดแผ่น! กด R เพื่อเริ่มใหม่และดูลำดับไฟอีกครั้ง";
             default -> switch (workshop.kind()) {
                 case POWER -> "กด E เปิดสวิตช์ตามลำดับที่ระบุในปุ่ม สมุด";
                 case CARGO -> "เดินชนลัง A, B, C เข้าช่องให้ตรงหมายเลข (ดูคู่ที่ถูกต้องในปุ่ม สมุด)";
                 case VAULT -> "หลบเส้นแสงสีแดง แล้วกด E เปิดจุดตรวจตามลำดับในปุ่ม สมุด";
+                case MEMORY -> "เดินเหยียบแผ่นพื้นตามลำดับที่ไฟกระพริบครบทั้ง " + workshop.total() + " แผ่น (กด R เพื่อดูไฟซ้ำ)";
             };
         };
         promptDetail.setText(ThaiTypography.withWordBreaks(guidance + " · R เริ่มใหม่ · Esc ออก"));

@@ -31,6 +31,14 @@ public abstract sealed class RoomWorkshop {
         return Optional.empty();
     }
 
+    public Optional<Tile> flashingTile() {
+        return Optional.empty();
+    }
+
+    public Optional<Tile> mistakeTile() {
+        return Optional.empty();
+    }
+
     public Optional<Marker> nearbySwitch(ArchiveMap.Position player) {
         return markers().stream()
                 .filter(marker -> marker.type() == MarkerType.SWITCH && !marker.active())
@@ -40,9 +48,9 @@ public abstract sealed class RoomWorkshop {
                         player.y() - marker.tile().y() - 0.5)));
     }
 
-    public enum Kind { POWER, CARGO, VAULT }
-    public enum Signal { READY, CONNECTED, WRONG_ORDER, SCANNER_RESET, BLOCKED, MOVED }
-    public enum MarkerType { SWITCH, CRATE, DOCK }
+    public enum Kind { POWER, CARGO, VAULT, MEMORY }
+    public enum Signal { READY, CONNECTED, WRONG_ORDER, SCANNER_RESET, BLOCKED, MOVED, MEMORY_PREVIEW, MEMORY_STEP, MEMORY_MISTAKE }
+    public enum MarkerType { SWITCH, CRATE, DOCK, PAD }
 
     public record Tile(int x, int y) {
         static Tile under(ArchiveMap.Position position) {
@@ -111,6 +119,25 @@ public abstract sealed class RoomWorkshop {
             public List<Tile> fixtures() {
                 return freight.stream().flatMap(load -> java.util.stream.Stream.of(
                         load.crate().tile(), load.dock().tile())).toList();
+            }
+        }
+
+        record MemoryPath(List<Device> sequence, double flashSeconds) implements Layout {
+            public MemoryPath {
+                sequence = List.copyOf(sequence);
+                if (sequence.isEmpty() || flashSeconds <= 0) {
+                    throw new IllegalArgumentException("Invalid memory path layout");
+                }
+            }
+
+            @Override
+            public RoomWorkshop begin() {
+                return new MemoryFloor(this);
+            }
+
+            @Override
+            public List<Tile> fixtures() {
+                return sequence.stream().map(Device::tile).toList();
             }
         }
     }
@@ -237,6 +264,94 @@ public abstract sealed class RoomWorkshop {
                 marks.add(new Marker(item.crate().label(), crates.get(index), MarkerType.CRATE, parked));
             }
             return List.copyOf(marks);
+        }
+    }
+
+    static final class MemoryFloor extends RoomWorkshop {
+        private static final double LEAD_IN_SECONDS = 1.4;
+        private static final double GAP_SECONDS = 0.2;
+
+        private final Layout.MemoryPath layout;
+        private int completed;
+        private double previewElapsed;
+        private boolean previewing = true;
+        private Tile mistakeTile;
+        private Signal signal = Signal.MEMORY_PREVIEW;
+
+        MemoryFloor(Layout.MemoryPath layout) {
+            super(Kind.MEMORY);
+            this.layout = layout;
+        }
+
+        private double previewDuration() {
+            return LEAD_IN_SECONDS + layout.sequence().size() * (layout.flashSeconds() + GAP_SECONDS);
+        }
+
+        @Override
+        void tick(double seconds, Tile player) {
+            if (solved() || mistakeTile != null) {
+                return;
+            }
+            if (previewing) {
+                previewElapsed += Math.max(0, seconds);
+                if (previewElapsed >= previewDuration()) {
+                    previewing = false;
+                    signal = Signal.READY;
+                }
+                return;
+            }
+            int hit = -1;
+            for (int index = 0; index < layout.sequence().size(); index++) {
+                if (layout.sequence().get(index).tile().equals(player)) {
+                    hit = index;
+                    break;
+                }
+            }
+            if (hit < 0 || hit < completed) {
+                return;
+            }
+            if (hit == completed) {
+                completed++;
+                signal = Signal.MEMORY_STEP;
+            } else {
+                mistakeTile = player;
+                signal = Signal.MEMORY_MISTAKE;
+            }
+        }
+
+        @Override
+        public Optional<Tile> mistakeTile() {
+            return Optional.ofNullable(mistakeTile);
+        }
+
+        @Override
+        public Optional<Tile> flashingTile() {
+            if (!previewing || solved() || previewElapsed < LEAD_IN_SECONDS) {
+                return Optional.empty();
+            }
+            double activeElapsed = previewElapsed - LEAD_IN_SECONDS;
+            double slot = layout.flashSeconds() + GAP_SECONDS;
+            int index = (int) (activeElapsed / slot);
+            double within = activeElapsed - index * slot;
+            if (index >= 0 && index < layout.sequence().size() && within < layout.flashSeconds()) {
+                return Optional.of(layout.sequence().get(index).tile());
+            }
+            return Optional.empty();
+        }
+
+        @Override boolean solved() { return completed == total(); }
+        @Override public int completed() { return completed; }
+        @Override public int total() { return layout.sequence().size(); }
+        @Override public Signal signal() { return signal; }
+
+        @Override
+        public List<Marker> markers() {
+            List<Marker> pads = new ArrayList<>();
+            for (int index = 0; index < layout.sequence().size(); index++) {
+                Device device = layout.sequence().get(index);
+                pads.add(new Marker(device.label(), device.tile(), MarkerType.PAD, index < completed));
+            }
+            return List.copyOf(pads);
         }
     }
 }

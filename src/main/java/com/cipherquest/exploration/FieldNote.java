@@ -40,6 +40,9 @@ public record FieldNote(String id, int checkpoint, ArchiveMap.Position position,
                     Integer.parseInt(properties.getProperty(id + ".phase")));
             case "circuit" -> new FieldActivity.Circuit(properties.getProperty(id + ".task"),
                     Arrays.stream(properties.getProperty(id + ".tiles").split(",")).map(Integer::parseInt).toList());
+            case "dial" -> new FieldActivity.DialLock(properties.getProperty(id + ".task"),
+                    Arrays.stream(properties.getProperty(id + ".code").split(","))
+                            .map(String::trim).map(Integer::parseInt).toList());
             case "power", "vault" -> {
                 boolean vault = properties.getProperty(id + ".activity").equals("vault");
                 var kind = vault ? RoomWorkshop.Kind.VAULT : RoomWorkshop.Kind.POWER;
@@ -54,6 +57,11 @@ public record FieldNote(String id, int checkpoint, ArchiveMap.Position position,
                 }).toList();
                 yield new FieldActivity.Workshop(new RoomWorkshop.Layout.LoadingDock(
                         bounds(properties.getProperty(id + ".area")), freight));
+            }
+            case "memory" -> {
+                var pads = split(properties, id + ".pads").stream().map(FieldNote::device).toList();
+                double flash = Double.parseDouble(properties.getProperty(id + ".flash", "0.85"));
+                yield new FieldActivity.Workshop(new RoomWorkshop.Layout.MemoryPath(pads, flash));
             }
             default -> throw new IllegalArgumentException("Unknown field activity: " + id);
         };
