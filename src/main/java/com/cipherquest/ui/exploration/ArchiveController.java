@@ -112,6 +112,7 @@ public class ArchiveController {
                 updateDisplay.stop();
                 clearKeys();
                 lastFrame = 0;
+                ScreenNavigator.saveCurrentSnapshot();
             } else {
                 animation.start();
                 if (archiveUpdate.isVisible()) {
@@ -245,6 +246,7 @@ public class ArchiveController {
         }
         nearbyNote = Optional.empty();
         reveal = new ArchiveRenderer.Reveal(target.position(), System.nanoTime() / 1_000_000_000.0);
+        ScreenNavigator.saveCurrentSnapshot();
         showPickup(target.title(), target.text());
         return true;
     }
@@ -261,6 +263,7 @@ public class ArchiveController {
     private void showWorkshopReward(FieldNote reward) {
         nearbyNote = walk.nearbyNote(activeCheckpoint);
         reveal = new ArchiveRenderer.Reveal(walk.position(), System.nanoTime() / 1_000_000_000.0);
+        ScreenNavigator.saveCurrentSnapshot();
         showPickup(reward.title(), reward.text());
     }
 

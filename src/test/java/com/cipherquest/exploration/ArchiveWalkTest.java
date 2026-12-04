@@ -312,6 +312,22 @@ class ArchiveWalkTest {
         }
     }
 
+    @Test
+    void restoreAppliesValidCoordinatesOrFallsBackToSpawnWhenBlocked() {
+        ArchiveMap map = ArchiveMap.load();
+        var walk = new ArchiveWalk(map);
+        walk.restore(5.5, 8.5, ArchiveWalk.Facing.WEST, 18.0, Set.of("01-roster"), cp -> cp <= 2);
+        assertEquals(5.5, walk.position().x(), 0.0001);
+        assertEquals(8.5, walk.position().y(), 0.0001);
+        assertEquals(ArchiveWalk.Facing.WEST, walk.facing());
+        assertEquals(18.0, walk.distanceWalked(), 0.0001);
+        assertEquals(Set.of("01-roster"), walk.collectedNoteIds());
+
+        // Tile (0, 0) is a wall: must fall back to map.spawn()
+        walk.restore(0.5, 0.5, ArchiveWalk.Facing.NORTH, 5.0, Set.of(), cp -> cp == 1);
+        assertEquals(map.spawn(), walk.position());
+    }
+
     private static Set<Cell> reachableAt(ArchiveMap map, int unlockedThrough) {
         var start = new Cell((int) map.spawn().x(), (int) map.spawn().y());
         Set<Cell> visited = new HashSet<>();

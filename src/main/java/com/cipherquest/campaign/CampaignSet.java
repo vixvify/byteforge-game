@@ -42,6 +42,10 @@ public final class CampaignSet {
         this.content = ResourceLoader.loadProperties(DIRECTORY + id + "/campaign.properties");
     }
 
+    public static List<CampaignSet> all() {
+        return SETS;
+    }
+
     public static synchronized CampaignSet random() {
         return random(DEFAULT_BAG_FILE);
     }
@@ -123,6 +127,17 @@ public final class CampaignSet {
             }
         } catch (IOException ignored) {
         }
+    }
+
+    public static CampaignSet randomExcluding(Set<String> excludedIds) {
+        if (excludedIds == null || excludedIds.isEmpty()) {
+            return random();
+        }
+        List<CampaignSet> candidates = SETS.stream()
+                .filter(set -> !excludedIds.contains(set.id))
+                .toList();
+        List<CampaignSet> pool = candidates.isEmpty() ? SETS : candidates;
+        return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
     }
 
     public static CampaignSet fromId(String id) {

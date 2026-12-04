@@ -4,6 +4,7 @@ import com.cipherquest.ui.ScreenNavigator;
 import com.cipherquest.ui.shared.ThaiTypography;
 
 import com.cipherquest.core.GameEngine;
+import com.cipherquest.core.GameState;
 import com.cipherquest.player.Player;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -12,6 +13,7 @@ import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TitledPane;
 import javafx.util.Duration;
@@ -23,6 +25,9 @@ public class VictoryScreenController {
     @FXML private Label scoreLabel;
     @FXML private Label cluesFoundLabel;
     @FXML private Label checkpointsLabel;
+    @FXML private Label saveStatus;
+    @FXML private Button returnButton;
+    private int evidenceCount;
 
     @FXML
     private void initialize() {
@@ -33,9 +38,12 @@ public class VictoryScreenController {
             scoreLabel.setText(String.valueOf(player.getScore()));
             animateScore(player.getScore());
             var walk = ScreenNavigator.archiveWalk();
-            int evidenceCount = walk == null ? player.getDiscoveredMainClues().size() : walk.collectedEvidenceCount();
+            evidenceCount = walk == null ? player.getDiscoveredMainClues().size() : walk.collectedEvidenceCount();
             cluesFoundLabel.setText(String.valueOf(evidenceCount));
             checkpointsLabel.setText(player.getCompletedCheckpoints().size() + " / " + engine.getTotalCheckpoints());
+            if (engine.getGameState() == GameState.VICTORY) {
+                saveCompletedRun();
+            }
         }
 
         boolean hasEnding = engine.isMainEndingUnlocked() && engine.getCurrentLevel() != null;
@@ -68,6 +76,16 @@ public class VictoryScreenController {
 
     @FXML
     private void onReturnToMainMenu() {
-        ScreenNavigator.navigateToMainMenu();
+        if (!saveStatus.isVisible() || saveCompletedRun()) {
+            ScreenNavigator.navigateToMainMenu();
+        }
+    }
+
+    private boolean saveCompletedRun() {
+        boolean saved = ScreenNavigator.session().completeCurrentRun(evidenceCount);
+        saveStatus.setVisible(!saved);
+        saveStatus.setManaged(!saved);
+        returnButton.setText(saved ? "กลับหน้าหลัก" : "ลองบันทึกอีกครั้ง");
+        return saved;
     }
 }

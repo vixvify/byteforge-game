@@ -47,6 +47,8 @@ public interface Level {
 
     boolean isCompleted();
 
+    default void restoreProgressState(int attempts, int hintLevel, boolean hintUsed) {}
+
     String getSuccessFeedback();
 
     String getFailureFeedback();

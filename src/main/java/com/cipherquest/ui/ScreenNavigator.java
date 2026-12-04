@@ -46,16 +46,46 @@ public class ScreenNavigator {
     }
 
     public static void navigateToMainMenu() {
+        if (archiveWalk != null) {
+            saveCurrentSnapshot();
+        }
         archiveWalk = null;
         archiveArrival = 0;
         loadScene("/fxml/main-menu.fxml", "/css/main-menu.css", "Byteforge - Main Menu");
     }
 
     public static void startExploration() {
-        SESSION.start();
-        archiveWalk = new ArchiveWalk(ArchiveMap.load(SESSION.campaign()));
+        archiveWalk = SESSION.start();
         archiveArrival = 0;
-        navigateToArchive();
+        showArchive();
+    }
+
+    public static boolean resumeExploration() {
+        var resumed = SESSION.resume();
+        if (resumed.isEmpty()) {
+            return false;
+        }
+        var snapshot = resumed.get();
+        var progress = SESSION.campaignProgress();
+        ArchiveWalk walk = new ArchiveWalk(ArchiveMap.load(SESSION.campaign()));
+        walk.restore(
+                snapshot.walkX(),
+                snapshot.walkY(),
+                snapshot.walkFacing(),
+                snapshot.walkDistance(),
+                snapshot.collectedNoteIds(),
+                checkpoint -> progress.status(checkpoint) != GameSession.CheckpointStatus.LOCKED
+        );
+        archiveWalk = walk;
+        archiveArrival = 0;
+        showArchive();
+        return true;
+    }
+
+    public static void saveCurrentSnapshot() {
+        if (archiveWalk != null) {
+            SESSION.saveSnapshot(archiveWalk);
+        }
     }
 
     public static ArchiveWalk archiveWalk() {
@@ -73,11 +103,17 @@ public class ScreenNavigator {
             navigateToMainMenu();
             return;
         }
+        saveCurrentSnapshot();
+        showArchive();
+    }
+
+    private static void showArchive() {
         loadScene("/fxml/archive-screen.fxml", new String[]{"/css/monitor-shared.css", "/css/archive-screen.css"},
                 "Byteforge — Archive");
     }
 
     public static void navigateToCurrentLevel() {
+        saveCurrentSnapshot();
         SESSION.currentMission().ifPresentOrElse(ScreenNavigator::showMission, ScreenNavigator::navigateToMainMenu);
     }
 
