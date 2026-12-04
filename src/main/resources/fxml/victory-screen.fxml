@@ -36,6 +36,9 @@
             </content>
         </TitledPane>
 
-        <Button text="กลับหน้าหลัก" onAction="#onReturnToMainMenu" styleClass="primary-button, victory-button" />
+        <Label fx:id="saveStatus" text="บันทึกผลไม่ได้ · ความคืบหน้าก่อนจบเกมยังอยู่ในเซฟ"
+               visible="false" managed="false" wrapText="true" styleClass="victory-stat-caption" />
+        <Button fx:id="returnButton" text="กลับหน้าหลัก" onAction="#onReturnToMainMenu"
+                styleClass="primary-button, victory-button" />
     </VBox>
 </StackPane>

@@ -1,5 +1,7 @@
 package com.cipherquest.ui.menu;
 
+import com.cipherquest.storage.SessionDatabase.StorageException;
+import com.cipherquest.storage.SessionSnapshot;
 import com.cipherquest.ui.ScreenNavigator;
 import com.cipherquest.ui.shared.GameAudio;
 import com.cipherquest.ui.shared.MissionSupportDialog;
@@ -21,6 +23,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
+
+import java.util.Optional;
 
 public class MainMenuController {
     private static final PseudoClass COMPACT = PseudoClass.getPseudoClass("compact");
@@ -99,7 +103,13 @@ public class MainMenuController {
 
     private void refreshSessionStatus() {
         var session = ScreenNavigator.session();
-        var summary = session.activeSessionSummary();
+        Optional<SessionSnapshot> summary;
+        try {
+            summary = session.activeSessionSummary();
+        } catch (StorageException e) {
+            showStorageIssue("อ่านเซฟไม่ได้ · กดเพื่อลองใหม่");
+            return;
+        }
         if (summary.isPresent()) {
             var snap = summary.get();
             int total = session.campaignProgress().checkpoints().size();
@@ -139,41 +149,57 @@ public class MainMenuController {
     @FXML
     private void onStartGame() {
         GameAudio.play(GameAudio.Effect.CONNECT);
-        if (ScreenNavigator.session().hasActiveSession()) {
-            ScreenNavigator.resumeExploration();
-        } else {
-            ScreenNavigator.startExploration();
+        try {
+            if (!ScreenNavigator.resumeExploration()) {
+                ScreenNavigator.startExploration();
+            }
+        } catch (StorageException e) {
+            showStorageIssue("เปิดหรือบันทึกเซฟไม่ได้ · กดเพื่อลองใหม่");
         }
+    }
+
+    private void showStorageIssue(String message) {
+        startButton.setText("ลองใหม่");
+        newGameButton.setVisible(false);
+        newGameButton.setManaged(false);
+        sessionStatusLabel.setText(message);
+        sessionStatusLabel.setVisible(true);
+        sessionStatusLabel.setManaged(true);
     }
 
     @FXML
     private void onNewGame() {
         GameAudio.play(GameAudio.Effect.CONNECT);
-        if (ScreenNavigator.session().hasActiveSession()) {
-            ButtonType confirmType = new ButtonType("เริ่มใหม่", ButtonBar.ButtonData.OK_DONE);
-            ButtonType cancelType = new ButtonType("ยกเลิก", ButtonBar.ButtonData.CANCEL_CLOSE);
-            Alert confirm = new Alert(
-                    Alert.AlertType.CONFIRMATION,
-                    "ข้อมูลการเล่นที่บันทึกไว้จะถูกล้างและเริ่มแคมเปญใหม่ทันที ต้องการดำเนินการต่อหรือไม่?",
-                    confirmType,
-                    cancelType
-            );
-            confirm.setTitle("เริ่มเกมใหม่");
-            confirm.setHeaderText("เริ่มรอบใหม่และล้างความคืบหน้าเดิม?");
-            if (newGameButton.getScene() != null) {
-                confirm.initOwner(newGameButton.getScene().getWindow());
+        try {
+            if (!ScreenNavigator.session().hasActiveSession() || confirmNewGame()) {
+                ScreenNavigator.startExploration();
             }
-            var pane = confirm.getDialogPane();
-            pane.getStyleClass().add("mission-support");
-            var css = MainMenuController.class.getResource("/css/monitor-shared.css");
-            if (css != null) {
-                pane.getStylesheets().add(css.toExternalForm());
-            }
-            if (confirm.showAndWait().orElse(cancelType) != confirmType) {
-                return;
-            }
+        } catch (StorageException e) {
+            showStorageIssue("เริ่มเกมใหม่ไม่ได้ · เซฟเดิมยังอยู่");
         }
-        ScreenNavigator.startNewExploration();
+    }
+
+    private boolean confirmNewGame() {
+        ButtonType confirmType = new ButtonType("เริ่มใหม่", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelType = new ButtonType("ยกเลิก", ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert confirm = new Alert(
+                Alert.AlertType.CONFIRMATION,
+                "ข้อมูลการเล่นที่บันทึกไว้จะถูกล้างและเริ่มแคมเปญใหม่ทันที ต้องการดำเนินการต่อหรือไม่?",
+                confirmType,
+                cancelType
+        );
+        confirm.setTitle("เริ่มเกมใหม่");
+        confirm.setHeaderText("เริ่มรอบใหม่และล้างความคืบหน้าเดิม?");
+        if (newGameButton.getScene() != null) {
+            confirm.initOwner(newGameButton.getScene().getWindow());
+        }
+        var pane = confirm.getDialogPane();
+        pane.getStyleClass().add("mission-support");
+        var css = MainMenuController.class.getResource("/css/monitor-shared.css");
+        if (css != null) {
+            pane.getStylesheets().add(css.toExternalForm());
+        }
+        return confirm.showAndWait().orElse(cancelType) == confirmType;
     }
 
     @FXML

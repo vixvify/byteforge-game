@@ -1,6 +1,7 @@
 package com.cipherquest.storage;
 
 import com.cipherquest.exploration.ArchiveWalk;
+import org.sqlite.SQLiteConfig;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -101,16 +102,7 @@ public final class SessionDatabase {
     }
 
     public boolean hasActiveSession() {
-        if (!Files.isRegularFile(dbPath)) {
-            return false;
-        }
-        try (Connection conn = openConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery("SELECT 1 FROM active_session WHERE id = 1 LIMIT 1")) {
-            return rs.next();
-        } catch (SQLException e) {
-            return false;
-        }
+        return loadActiveSession().isPresent();
     }
 
     public void saveActiveSession(SessionSnapshot snapshot) {
@@ -140,12 +132,12 @@ public final class SessionDatabase {
                 ps.executeUpdate();
             }
         } catch (SQLException e) {
-            throw new IllegalStateException("Failed to save active session snapshot", e);
+            throw new StorageException("Failed to save active session snapshot", e);
         }
     }
 
     public Optional<SessionSnapshot> loadActiveSession() {
-        if (!Files.isRegularFile(dbPath)) {
+        if (Files.notExists(dbPath)) {
             return Optional.empty();
         }
         String sql = """
@@ -156,7 +148,9 @@ public final class SessionDatabase {
                 FROM active_session
                 WHERE id = 1
                 """;
-        try (Connection conn = openConnection();
+        SQLiteConfig readOnly = new SQLiteConfig();
+        readOnly.setReadOnly(true);
+        try (Connection conn = DriverManager.getConnection(databaseUrl(), readOnly.toProperties());
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             if (!rs.next()) {
@@ -183,7 +177,7 @@ public final class SessionDatabase {
                     rs.getLong("updated_at")
             ));
         } catch (SQLException e) {
-            return Optional.empty();
+            throw new StorageException("Failed to read active session snapshot", e);
         }
     }
 
@@ -193,34 +187,64 @@ public final class SessionDatabase {
         }
         try (Connection conn = openConnection()) {
             ensureSchema(conn);
-            try (Statement stmt = conn.createStatement()) {
-                stmt.executeUpdate("DELETE FROM active_session WHERE id = 1");
+            deleteActiveSession(conn);
+        } catch (SQLException e) {
+            throw new StorageException("Failed to clear active session", e);
+        }
+    }
+
+    public void finishActiveSession(CompletedRun run) {
+        Objects.requireNonNull(run, "run cannot be null");
+        try (Connection conn = openConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                if (deleteActiveSession(conn) != 0) {
+                    insertCompletedRun(conn, run);
+                }
+                conn.commit();
+            } catch (SQLException failure) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackFailure) {
+                    failure.addSuppressed(rollbackFailure);
+                }
+                throw failure;
             }
         } catch (SQLException e) {
-            throw new IllegalStateException("Failed to clear active session", e);
+            throw new StorageException("Failed to finish active session", e);
+        }
+    }
+
+    private static int deleteActiveSession(Connection conn) throws SQLException {
+        try (Statement stmt = conn.createStatement()) {
+            return stmt.executeUpdate("DELETE FROM active_session WHERE id = 1");
         }
     }
 
     public void recordCompletedRun(CompletedRun run) {
         Objects.requireNonNull(run, "run cannot be null");
         ensureParentDirectory();
+        try (Connection conn = openConnection()) {
+            ensureSchema(conn);
+            insertCompletedRun(conn, run);
+        } catch (SQLException e) {
+            throw new StorageException("Failed to record completed run", e);
+        }
+    }
+
+    private static void insertCompletedRun(Connection conn, CompletedRun run) throws SQLException {
         String sql = """
                 INSERT INTO completed_runs (campaign_id, username, score, hints_used, evidence_count, completed_at)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """;
-        try (Connection conn = openConnection()) {
-            ensureSchema(conn);
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                ps.setString(1, run.campaignId());
-                ps.setString(2, run.username());
-                ps.setInt(3, run.score());
-                ps.setInt(4, run.hintsUsed());
-                ps.setInt(5, run.evidenceCount());
-                ps.setLong(6, run.completedAtMillis());
-                ps.executeUpdate();
-            }
-        } catch (SQLException e) {
-            throw new IllegalStateException("Failed to record completed run", e);
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, run.campaignId());
+            ps.setString(2, run.username());
+            ps.setInt(3, run.score());
+            ps.setInt(4, run.hintsUsed());
+            ps.setInt(5, run.evidenceCount());
+            ps.setLong(6, run.completedAtMillis());
+            ps.executeUpdate();
         }
     }
 
@@ -275,7 +299,11 @@ public final class SessionDatabase {
     }
 
     private Connection openConnection() throws SQLException {
-        return DriverManager.getConnection("jdbc:sqlite:" + dbPath.toAbsolutePath());
+        return DriverManager.getConnection(databaseUrl());
+    }
+
+    private String databaseUrl() {
+        return "jdbc:sqlite:" + dbPath.toAbsolutePath();
     }
 
     private void ensureParentDirectory() {
@@ -284,8 +312,14 @@ public final class SessionDatabase {
             try {
                 Files.createDirectories(parent);
             } catch (IOException e) {
-                throw new IllegalStateException("Cannot create database directory: " + parent, e);
+                throw new StorageException("Cannot create database directory: " + parent, e);
             }
+        }
+    }
+
+    public static final class StorageException extends IllegalStateException {
+        private StorageException(String message, Throwable cause) {
+            super(message, cause);
         }
     }
 

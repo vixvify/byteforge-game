@@ -7,7 +7,6 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -80,13 +79,13 @@ class SessionDatabaseTest {
     }
 
     @Test
-    void corruptedDatabaseFileDegradesGracefullyWithoutThrowing() throws Exception {
+    void corruptedDatabaseIsReportedAsUnreadableInsteadOfMissing() throws Exception {
         Path dbPath = tempDir.resolve("corrupted.db");
         Files.writeString(dbPath, "not-a-valid-sqlite-database");
 
         SessionDatabase db = new SessionDatabase(dbPath);
-        assertFalse(db.hasActiveSession());
-        assertEquals(Optional.empty(), db.loadActiveSession());
+        assertThrows(SessionDatabase.StorageException.class, db::hasActiveSession);
+        assertThrows(SessionDatabase.StorageException.class, db::loadActiveSession);
         assertTrue(db.listCompletedRuns().isEmpty());
         assertTrue(db.completedCampaignIds().isEmpty());
     }

@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 public final class GameSession {
+    private static final System.Logger LOGGER = System.getLogger(GameSession.class.getName());
     private final GameEngine engine;
     private final SessionDatabase database;
     private final SqlKnowledgeCenter knowledgeCenter = new SqlKnowledgeCenter();
@@ -48,13 +49,14 @@ public final class GameSession {
         return database.loadActiveSession();
     }
 
-    public void start() {
-        runRecorded = false;
-        persistenceActive = true;
-        lastWalk = null;
+    public ArchiveWalk start() {
+        database.loadActiveSession();
         CampaignSet selected = CampaignSet.randomExcluding(database.completedCampaignIds());
+        ArchiveWalk walk = new ArchiveWalk(ArchiveMap.load(selected));
         engine.startNewGame("Agent", selected);
-        saveSnapshot(null);
+        saveSnapshot(walk);
+        runRecorded = false;
+        return walk;
     }
 
     public Optional<SessionSnapshot> resume() {
@@ -68,23 +70,12 @@ public final class GameSession {
         return loaded;
     }
 
-    public void abandonActiveSession() {
-        persistenceActive = false;
-        runRecorded = false;
-        lastWalk = null;
-        database.clearActiveSession();
-    }
-
     public void saveSnapshot(ArchiveWalk walk) {
-        if (walk != null) {
-            this.lastWalk = walk;
-        }
         Player player = engine.getPlayer();
         if (player == null || engine.getGameState() == GameState.NOT_STARTED
                 || engine.getGameState() == GameState.VICTORY || engine.isMainEndingUnlocked()) {
             return;
         }
-        persistenceActive = true;
         ArchiveWalk effectiveWalk = walk != null ? walk : lastWalk;
         String campaignId = engine.getCampaign().id();
         Optional<SessionSnapshot> previous = effectiveWalk == null ? database.loadActiveSession()
@@ -144,17 +135,19 @@ public final class GameSession {
                 System.currentTimeMillis()
         );
         database.saveActiveSession(snapshot);
+        lastWalk = effectiveWalk;
+        persistenceActive = true;
     }
 
-    public void completeCurrentRun(int evidenceCount) {
-        if (runRecorded || engine.getPlayer() == null
-                || (!persistenceActive && engine.getGameState() != GameState.VICTORY && !engine.isMainEndingUnlocked())) {
-            return;
+    public boolean completeCurrentRun(int evidenceCount) {
+        if (runRecorded) {
+            return true;
         }
-        runRecorded = true;
-        persistenceActive = false;
+        if (!persistenceActive || engine.getPlayer() == null || engine.getGameState() != GameState.VICTORY) {
+            return false;
+        }
         Player player = engine.getPlayer();
-        database.recordCompletedRun(new CompletedRun(
+        CompletedRun run = new CompletedRun(
                 0,
                 engine.getCampaign().id(),
                 player.getUsername(),
@@ -162,9 +155,17 @@ public final class GameSession {
                 player.getHintsUsed(),
                 Math.max(0, evidenceCount),
                 System.currentTimeMillis()
-        ));
-        database.clearActiveSession();
+        );
+        try {
+            database.finishActiveSession(run);
+        } catch (SessionDatabase.StorageException e) {
+            LOGGER.log(System.Logger.Level.WARNING, "Could not save completed run", e);
+            return false;
+        }
+        runRecorded = true;
+        persistenceActive = false;
         lastWalk = null;
+        return true;
     }
 
     public int clearedCampaignCount() {

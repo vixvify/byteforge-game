@@ -55,18 +55,15 @@ public class ScreenNavigator {
     }
 
     public static void startExploration() {
-        SESSION.start();
-        archiveWalk = new ArchiveWalk(ArchiveMap.load(SESSION.campaign()));
+        archiveWalk = SESSION.start();
         archiveArrival = 0;
-        saveCurrentSnapshot();
-        navigateToArchive();
+        showArchive();
     }
 
-    public static void resumeExploration() {
+    public static boolean resumeExploration() {
         var resumed = SESSION.resume();
         if (resumed.isEmpty()) {
-            startExploration();
-            return;
+            return false;
         }
         var snapshot = resumed.get();
         var progress = SESSION.campaignProgress();
@@ -81,12 +78,8 @@ public class ScreenNavigator {
         );
         archiveWalk = walk;
         archiveArrival = 0;
-        navigateToArchive();
-    }
-
-    public static void startNewExploration() {
-        SESSION.abandonActiveSession();
-        startExploration();
+        showArchive();
+        return true;
     }
 
     public static void saveCurrentSnapshot() {
@@ -111,6 +104,10 @@ public class ScreenNavigator {
             return;
         }
         saveCurrentSnapshot();
+        showArchive();
+    }
+
+    private static void showArchive() {
         loadScene("/fxml/archive-screen.fxml", new String[]{"/css/monitor-shared.css", "/css/archive-screen.css"},
                 "Byteforge — Archive");
     }
