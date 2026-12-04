@@ -58,6 +58,11 @@ public record FieldNote(String id, int checkpoint, ArchiveMap.Position position,
                 yield new FieldActivity.Workshop(new RoomWorkshop.Layout.LoadingDock(
                         bounds(properties.getProperty(id + ".area")), freight));
             }
+            case "memory" -> {
+                var pads = split(properties, id + ".pads").stream().map(FieldNote::device).toList();
+                double flash = Double.parseDouble(properties.getProperty(id + ".flash", "0.85"));
+                yield new FieldActivity.Workshop(new RoomWorkshop.Layout.MemoryPath(pads, flash));
+            }
             default -> throw new IllegalArgumentException("Unknown field activity: " + id);
         };
     }

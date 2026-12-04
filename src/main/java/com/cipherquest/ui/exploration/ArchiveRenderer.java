@@ -65,6 +65,9 @@ final class ArchiveRenderer {
         for (var note : walk.uncollectedNotes(activeCheckpoint)) {
             drawActivity(note, nearbyNote.filter(note::equals).isPresent(), animationTime);
         }
+        if (walk.workshop().filter(room -> room.kind() == RoomWorkshop.Kind.MEMORY).isPresent()) {
+            rectangle(Color.web("#080c18", 0.48), 0, 0, mapWidth, mapHeight);
+        }
         walk.workshop().ifPresent(room -> drawWorkshop(room, walk.position()));
         if (!reduceMotion && reveal != null) {
             drawReveal(reveal, seconds);
@@ -300,11 +303,52 @@ final class ArchiveRenderer {
                 drawWorkshopMarker(marker, false);
             }
         }
+        var flashing = room.flashingTile();
+        var mistake = room.mistakeTile();
         for (var marker : markers) {
-            if (marker.type() != RoomWorkshop.MarkerType.DOCK) {
+            if (marker.type() == RoomWorkshop.MarkerType.PAD) {
+                drawMemoryPad(marker,
+                        flashing.filter(marker.tile()::equals).isPresent(),
+                        mistake.filter(marker.tile()::equals).isPresent());
+            } else if (marker.type() != RoomWorkshop.MarkerType.DOCK) {
                 drawWorkshopMarker(marker, nearby.filter(marker::equals).isPresent());
             }
         }
+    }
+
+    private void drawMemoryPad(RoomWorkshop.Marker marker, boolean flashing, boolean mistaken) {
+        double x = (marker.tile().x() + 0.5) * TILE;
+        double y = (marker.tile().y() + 0.5) * TILE;
+        graphics.setTextAlign(TextAlignment.CENTER);
+        graphics.setFont(STATION_FONT);
+        if (mistaken) {
+            rectangle(Color.web("#ff526d", 0.55), x - 13, y - 13, 26, 26);
+            rectangle(Color.web("#ffffff"), x - 11, y - 10, 22, 20);
+            rectangle(Color.web("#ff526d"), x - 9, y - 8, 18, 16);
+            graphics.setFill(Color.web("#ffffff"));
+            graphics.fillText(marker.label(), x, y + 3.5);
+            return;
+        }
+        if (flashing) {
+            rectangle(Color.web("#ff9f1c", 0.55), x - 14, y - 14, 28, 28);
+            rectangle(Color.web("#ffffff"), x - 11, y - 10, 22, 20);
+            rectangle(Color.web("#fff066"), x - 9, y - 8, 18, 16);
+            graphics.setFill(Color.web("#121420"));
+            graphics.fillText(marker.label(), x, y + 3.5);
+            return;
+        }
+        if (marker.active()) {
+            rectangle(Color.web("#8dff6b", 0.45), x - 12, y - 11, 24, 22);
+            rectangle(Color.web("#8dff6b"), x - 10, y - 9, 20, 18);
+            rectangle(Color.web("#14261c"), x - 8, y - 7, 16, 14);
+            graphics.setFill(Color.web("#c9fb82"));
+            graphics.fillText(marker.label(), x, y + 3.5);
+            return;
+        }
+        rectangle(Color.web("#b8e4ff"), x - 10, y - 9, 20, 18);
+        rectangle(Color.web("#1a2847"), x - 8, y - 7, 16, 14);
+        graphics.setFill(Color.web("#e6f5ff"));
+        graphics.fillText(marker.label(), x, y + 3.5);
     }
 
     private void drawWorkshopMarker(RoomWorkshop.Marker marker, boolean nearby) {

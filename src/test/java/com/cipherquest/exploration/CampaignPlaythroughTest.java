@@ -180,6 +180,12 @@ class CampaignPlaythroughTest {
                             tile -> map.isWalkable(tile.x(), tile.y(), gate -> gate <= checkpoint)));
                 }
             }
+            case RoomWorkshop.Layout.MemoryPath path -> {
+                workshop.tick(2.0 + path.sequence().size() * (path.flashSeconds() + 0.3), new RoomWorkshop.Tile(0, 0));
+                for (var pad : path.sequence()) {
+                    workshop.tick(0.1, pad.tile());
+                }
+            }
         }
         assertTrue(workshop.solved());
     }
