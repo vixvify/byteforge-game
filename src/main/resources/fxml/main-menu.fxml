@@ -11,7 +11,6 @@
     <Region fx:id="gateLight" styleClass="hero-gate-light" mouseTransparent="true" />
     <Canvas fx:id="rainCanvas" managed="false" mouseTransparent="true" />
     <Region styleClass="hero-shade" mouseTransparent="true" />
-    <Button fx:id="soundButton" onAction="#onToggleSound" styleClass="hero-sound" StackPane.alignment="TOP_RIGHT" />
 
     <HBox alignment="CENTER_RIGHT" fillHeight="false" pickOnBounds="false" styleClass="hero-layout">
         <VBox fx:id="heroCopy" alignment="CENTER_LEFT" spacing="16" minWidth="0" maxWidth="580" styleClass="hero-copy">
@@ -39,5 +38,10 @@
                 </HBox>
             </VBox>
         </VBox>
+    </HBox>
+    <HBox alignment="CENTER_RIGHT" spacing="8" maxWidth="-Infinity" maxHeight="-Infinity"
+          styleClass="hero-utilities" StackPane.alignment="TOP_RIGHT">
+        <Button fx:id="soundButton" onAction="#onToggleSound" styleClass="hero-utility-button" />
+        <Button text="ออกจากเกม" onAction="#onExitGame" styleClass="hero-utility-button" />
     </HBox>
 </StackPane>
