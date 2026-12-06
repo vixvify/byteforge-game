@@ -261,55 +261,85 @@ classDiagram
     class GameSession {
         -GameEngine engine
         -SessionDatabase database
-        +start()
+        -ArchiveWalk lastWalk
+        -boolean persistenceActive
+        -boolean runRecorded
+        +hasActiveSession() boolean
+        +activeSessionSummary() Optional~SessionSnapshot~
+        +start() ArchiveWalk
         +resume() Optional~SessionSnapshot~
-        +saveSnapshot(ArchiveWalk walk)
-        +completeCurrentRun(int evidenceCount)
+        +saveSnapshot(ArchiveWalk walk) void
+        +completeCurrentRun(int evidenceCount) boolean
+        +clearedCampaignCount() int
     }
 
     class SessionDatabase {
         -Path dbPath
         +hasActiveSession() boolean
-        +saveActiveSession(SessionSnapshot snapshot)
+        +saveActiveSession(SessionSnapshot snapshot) void
         +loadActiveSession() Optional~SessionSnapshot~
-        +clearActiveSession()
-        +recordCompletedRun(CompletedRun run)
+        +clearActiveSession() void
+        +finishActiveSession(CompletedRun run) void
+        +recordCompletedRun(CompletedRun run) void
         +listCompletedRuns() List~CompletedRun~
         +completedCampaignIds() Set~String~
     }
 
     class SessionSnapshot {
         <<record>>
+        String username
         String campaignId
         int score
+        int hintsUsed
         int currentCheckpoint
+        Set~Integer~ completedCheckpoints
+        Set~Integer~ unlockedCheckpoints
+        List~String~ discoveredClueIds
+        boolean mainEndingUnlocked
+        int levelAttempts
+        int levelHintLevel
+        boolean levelHintUsed
         double walkX
         double walkY
+        ArchiveWalk.Facing walkFacing
+        double walkDistance
         Set~String~ collectedNoteIds
+        long updatedAtMillis
     }
 
     class CompletedRun {
         <<record>>
+        long id
         String campaignId
         String username
         int score
         int hintsUsed
         int evidenceCount
+        long completedAtMillis
     }
 
     class ArchiveWalk {
         +position() Position
         +collectedNoteIds() Set~String~
-        +restore(...)
+        +restore(...) void
     }
 
     class CampaignSet {
+        +id() String
         +randomExcluding(Set~String~ excludedIds)$ CampaignSet
     }
 
+    class GameEngine {
+        <<singleton>>
+        +getInstance()$ GameEngine
+        +restoreFromSnapshot(SessionSnapshot snapshot) void
+    }
+
     GameSession --> SessionDatabase : persists via SQLite
+    GameSession --> GameEngine : delegates
     GameSession ..> ArchiveWalk : captures and restores
     GameSession ..> CampaignSet : picks unplayed campaign
-    SessionDatabase ..> SessionSnapshot : stores active_session
-    SessionDatabase ..> CompletedRun : stores completed_runs
+    SessionDatabase ..> SessionSnapshot : reads and upserts
+    SessionDatabase ..> CompletedRun : inserts and lists
+    GameEngine ..> SessionSnapshot : restores state
 ```
